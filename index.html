@@ -26,7 +26,7 @@ button{cursor:pointer}
 .wrap{max-width:640px;margin:0 auto}
 [hidden]{display:none!important}
 /* topo */
-header.topo{background:var(--bg);padding:calc(4px + env(safe-area-inset-top)) 12px 2px}
+header.topo{background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 12px 2px}
 .botoes{display:flex;align-items:center;justify-content:center;gap:10px}
 .redondo{width:32px;height:32px;border-radius:16px;border:0;background:var(--soft);color:var(--mute);display:grid;place-items:center;padding:0}
 .redondo svg{width:16px;height:16px}
@@ -80,7 +80,7 @@ html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-ar
 .resumo .r b{color:var(--green)}.resumo .d b{color:var(--red)}
 /* telas cheias (relatórios, listas de opção) */
 .tela{position:fixed;inset:0;z-index:8;background:var(--top);overflow:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
-.tela .cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--top);padding:calc(4px + env(safe-area-inset-top)) 8px 6px 0;min-height:54px}
+.tela .cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--top);padding:calc(12px + env(safe-area-inset-top)) 8px 6px 0;min-height:54px}
 .tela .cab h2{flex:1;margin:0;font-weight:300;font-size:21px;color:var(--mute)}
 .voltar{width:62px;height:48px;border:0;background:var(--canto);color:#fff;padding:0 0 0 14px;border-radius:0 0 28px 0;display:grid;place-items:center start;flex:none}
 .voltar svg{width:26px;height:21px}
@@ -178,7 +178,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .selmes .atual{margin-top:6px;border:0;border-radius:16px;background:var(--bar);color:#fff;font:inherit;font-size:13px;padding:5px 14px}
 
 #veuForm.cheia{background:var(--top);display:block;overflow:auto;z-index:20}
-#veuForm .cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--top);padding:calc(4px + env(safe-area-inset-top)) 8px 6px 0;min-height:54px}
+#veuForm .cab{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;background:var(--top);padding:calc(12px + env(safe-area-inset-top)) 8px 6px 0;min-height:54px}
 #veuForm .cab h2{flex:1;margin:0;font-weight:300;font-size:21px;color:var(--mute)}
 #veuForm .voltar.casa{background:#f07a45}
 #veuForm .cartao,#telaCat .cartao,#telaRecor .cartao{min-height:calc(100vh - 80px)}
@@ -365,7 +365,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 7</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 8</p>
   </div>
 </div>
 
@@ -1168,7 +1168,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='7';
+const VERSAO_APP='8';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
