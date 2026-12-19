@@ -1059,7 +1059,25 @@ async function iniciar(){
   desenhar();checarAvisos();
   try{navigator.storage?.persist?.()}catch(e){}
 }
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
+const VERSAO_APP='5';
+let swReg=null;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+async function checarVersao(){
+  try{
+    swReg?.update?.();
+    const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+    if(v&&v.v&&v.v!==VERSAO_APP){
+      const k='mg_recarregou_'+v.v;
+      if(sessionStorage.getItem(k))return;
+      sessionStorage.setItem(k,'1');
+      if($$('.veu').some(x=>!x.hidden))return;
+      location.reload();
+    }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});
+setTimeout(checarVersao,1500);
 iniciar();
 }
 </script>

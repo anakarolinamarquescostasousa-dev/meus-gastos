@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir sem internet.
-const VERSAO = 'mg-v4';
+const VERSAO = 'mg-v5';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // Primeiro tenta a internet (para pegar atualizações); sem internet, usa a cópia guardada.
-    e.respondWith(fetch(req).then(r => {
+    e.respondWith(fetch(req, {cache: 'no-cache'}).then(r => {
       if (r.ok) { const c = r.clone(); caches.open(VERSAO).then(x => x.put(req, c)); }
       return r;
     }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('./index.html'))));
