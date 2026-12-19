@@ -216,6 +216,9 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .roda div.sel{color:var(--ink);font-weight:400}
 .faixa{position:absolute;left:0;right:0;top:80px;height:40px;background:#0000000d;border-top:1px solid var(--line);border-bottom:1px solid var(--line);pointer-events:none}
 #fParcTog small{display:block;font-size:13px;color:var(--mute)}
+
+.imp .g3{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.imp .tag.dup{color:#c0392b;font-weight:500}
 </style>
 </head>
 <body>
@@ -365,7 +368,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 8</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 9</p>
   </div>
 </div>
 
@@ -1070,14 +1073,29 @@ function acharData(txt){
 }
 const RX_VAL=/(-|−|–)?\s*(?:R\s?\$\s*)?(-|−)?\s*(\d{1,3}(?:[.\s]\d{3})*,\d{2})(?!\d)/g;
 const IGNORAR=/saldo|limite|dispon[ií]vel|total|fatura (atual|fechada|aberta)|vencimento|pagamento m[ií]nimo|melhor dia|juros|iof|encargos/i;
-const DICAS=[[/mercado|supermerc|atacad|assa[ií]|carrefour|p[aã]o de a[cç]|extra |hortifr|sacol/i,'Supermercado'],[/ifood|rappi|delivery|aiqfome|ze delivery/i,'Delivery'],[/uber|99 ?(pop|app|taxi)|t[aá]xi|cabify/i,'Uber e táxi'],[/posto|shell|ipiranga|petrobras|combust|br mania|ale /i,'Combustível'],[/farm|drog|raia|pacheco|panvel|pague menos/i,'Farmácia'],[/restaurante|lanch|padaria|caf[eé]|bar |pizz|burger|mc ?donald|bk |outback|coco bambu|sushi/i,'Restaurantes'],[/netflix|spotify|prime video|amazon prime|disney|hbo|max\.com|apple\.com|icloud|youtube|globoplay|deezer/i,'Assinaturas'],[/estacion|parking|zona azul/i,'Estacionamento'],[/academia|smart ?fit|bluefit/i,'Academia'],[/pet|cobasi|petz/i,'Pets']];
+const DICAS=[[/riachuelo|renner|c&a|cea |zara|shein|hering|marisa|centauro|decathlon|netshoes/i,'Roupas'],[/mercado|supermerc|atacad|assa[ií]|carrefour|p[aã]o de a[cç]|extra |hortifr|sacol/i,'Supermercado'],[/ifood|rappi|delivery|aiqfome|ze delivery/i,'Delivery'],[/uber|99 ?(pop|app|taxi)|t[aá]xi|cabify/i,'Uber e táxi'],[/posto|shell|ipiranga|petrobras|combust|br mania|ale /i,'Combustível'],[/farm|drog|raia|pacheco|panvel|pague menos/i,'Farmácia'],[/restaurante|lanch|padaria|caf[eé]|bar |pizz|burger|mc ?donald|bk |outback|coco bambu|sushi/i,'Restaurantes'],[/netflix|spotify|prime video|amazon prime|disney|hbo|max\.com|apple\.com|icloud|youtube|globoplay|deezer/i,'Assinaturas'],[/estacion|parking|zona azul/i,'Estacionamento'],[/academia|smart ?fit|bluefit/i,'Academia'],[/pet|cobasi|petz/i,'Pets']];
 function chutarCat(desc){
   const k=desc.toLowerCase();if(memo[k]?.cat&&cats.some(c=>c.id===memo[k].cat))return memo[k].cat;
   const pw=k.split(/\s+/)[0];if(pw.length>3){const m=Object.values(memo).find(m=>m.desc.toLowerCase().startsWith(pw)&&cats.some(c=>c.id===m.cat));if(m)return m.cat}
   for(const[rx,nome]of DICAS)if(rx.test(desc)){const c=cats.find(c=>c.tipo==='d'&&c.nome===nome);if(c)return c.id}
-  return (cats.find(c=>c.tipo==='d'&&!c.pai&&c.nome==='Outros')||raizes('d')[0]||{}).id;
+  return (cats.find(c=>c.tipo==='d'&&!c.pai&&/^sem categoria$/i.test(c.nome))||cats.find(c=>c.tipo==='d'&&!c.pai&&c.nome==='Outros')||raizes('d')[0]||{}).id;
+}
+const RX_NOTIF=/valor de\s*(?:r\s?\$|rs)?\s*(\d{1,3}(?:[.\s]\d{3})*,\d{2})\s*,?\s*realizada em\s+(.+?)\s+[àa]s\s+\d{1,2}\s*[:h.]\s*\d{2}\s+do dia\s+(\d{1,2})\s*\/\s*(\d{1,2})/gi;
+const PEQ=new Set(['de','da','do','das','dos','e','em']);
+function nomeLoja(t){return t.replace(/\*/g,' ').replace(/\s+/g,' ').trim().toLowerCase().split(' ').map((w,i)=>i&&PEQ.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ').slice(0,60)}
+function extrairNotif(texto){
+  const plano=texto.replace(/\s+/g,' '),out=[];
+  for(const m of plano.matchAll(RX_NOTIF)){
+    const cent=parseInt(m[1].replace(/[.\s,]/g,''),10);if(!cent)continue;
+    const d=+m[3],mm=+m[4];if(d<1||d>31||mm<1||mm>12)continue;
+    const hj=new Date();let dt=new Date(hj.getFullYear(),mm-1,d);if(dt-hj>2*864e5)dt=new Date(hj.getFullYear()-1,mm-1,d);
+    const desc=nomeLoja(m[2]);
+    out.push({ok:true,desc,valor:cent,data:ymd(dt),tipo:'d',cat:chutarCat(desc)});
+  }
+  return out;
 }
 function extrair(texto){
+  const nt=extrairNotif(texto);if(nt.length)return nt;
   const linhas=texto.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
   const out=[];let ctxData=null,ultimoTexto='',ultimoUsado=true;
   for(const ln of linhas){
@@ -1100,7 +1118,18 @@ function extrair(texto){
   }
   return out;
 }
-function jaExiste(x){const it=store.meses.get(mesDe(x.data))||[];return it.some(l=>!l.excluido&&l.valor===x.valor&&l.data===x.data)}
+function jaExiste(x){
+  const base=new Date(x.data+'T12:00:00'),alvos=[base,...[1,2].map(k=>new Date(passoData(x.data,'m',k)+'T12:00:00'))];
+  for(const m of new Set(alvos.flatMap(a=>[-1,0,1].map(k=>somaMes(ymd(a).slice(0,7),k))))){
+    for(const l of store.meses.get(m)||[]){
+      if(l.excluido||l.tipo==='r')continue;
+      if(l.valor!==x.valor&&!(l.total>1&&l.parcela===1&&Math.abs(l.valor*l.total-x.valor)<=l.total))continue;
+      const d=new Date(l.data+'T12:00:00');
+      if(alvos.some(a=>Math.abs(d-a)<=4*864e5))return l;
+    }
+  }
+  return null;
+}
 $('#btnPrint').addEventListener('click',()=>{$('#arqPrint').value='';$('#arqPrint').click()});
 $('#arqPrint').addEventListener('change',async()=>{
   const fs=[...$('#arqPrint').files];if(!fs.length)return;
@@ -1116,7 +1145,7 @@ $('#arqPrint').addEventListener('change',async()=>{
       const{data}=await w.recognize(img);
       impItens.push(...extrair(data.text||''));
     }
-    for(const x of impItens)if(jaExiste(x)){x.ok=false;x.dup=true}
+    const pm=+(localStorage.getItem('mg_impMes')||0)||0;for(const x of impItens){x.prox=pm;x.n=1;const l=jaExiste(x);if(l){x.ok=false;x.dup=`Parece já lançado: “${l.desc}” em ${dataBr(l.data)}.`}}
     $('#impProg').hidden=true;desenharImp();
   }catch(e){console.warn(e);$('#impMsg').textContent='Não consegui ler agora. Na primeira vez o leitor precisa de internet para ser baixado. Tente de novo.'}
 });
@@ -1131,7 +1160,8 @@ function desenharImp(){
     <input type="checkbox" data-k="ok" ${x.ok?'checked':''} aria-label="Incluir">
     <div class="g"><input class="in" data-k="desc" value="${esc(x.desc)}" aria-label="Descrição"><input class="in" data-k="valor" inputmode="decimal" value="${esc(num(x.valor))}" aria-label="Valor"></div>
     <div class="g2" style="grid-column:2"><input class="in" type="date" data-k="data" value="${esc(x.data)}" aria-label="Data"><select class="in" data-k="cat" aria-label="Categoria">${opcoesCat(x.cat)}</select><select class="in" data-k="tipo" aria-label="Tipo"><option value="d"${x.tipo==='d'?' selected':''}>Despesa</option><option value="e"${x.tipo==='e'?' selected':''}>Reembolso</option><option value="r"${x.tipo==='r'?' selected':''}>Receita</option></select></div>
-    ${x.dup?'<span class="tag">Parece já estar lançado (mesmo valor e data).</span>':''}
+    <div class="g3"><select class="in" data-k="prox" aria-label="Em qual mês"><option value="0"${x.prox?'':' selected'}>mês da compra</option><option value="1"${x.prox===1?' selected':''}>mês seguinte (fatura)</option><option value="2"${x.prox===2?' selected':''}>daqui a 2 meses (fatura fechada)</option></select><select class="in" data-k="n" aria-label="Parcelas">${Array.from({length:24},(_,k)=>`<option value="${k+1}"${x.n===k+1?' selected':''}>${k?(k+1)+'x de '+brl(Math.round(x.valor/(k+1))):'à vista'}</option>`).join('')}</select></div>
+    ${x.dup?`<span class="tag dup">${esc(x.dup)}</span>`:''}
   </div>`).join('');
   atualizarImpBtn();$('#impRod').hidden=false;
 }
@@ -1143,15 +1173,26 @@ $('#impLista').addEventListener('input',e=>{
   else x[k]=e.target.value;
   atualizarImpBtn();
 });
-$('#impLista').addEventListener('change',e=>{if(e.target.dataset.k==='cat'||e.target.dataset.k==='tipo'){const row=e.target.closest('.imp');impItens[+row.dataset.i][e.target.dataset.k]=e.target.value}});
+$('#impLista').addEventListener('change',e=>{const k=e.target.dataset.k,row=e.target.closest('.imp');if(!row)return;const x=impItens[+row.dataset.i];
+  if(k==='cat'||k==='tipo')x[k]=e.target.value;
+  else if(k==='prox'){x.prox=+e.target.value;try{localStorage.setItem('mg_impMes',String(x.prox))}catch(_){}}
+  else if(k==='n')x.n=+e.target.value;
+  else if(k==='valor'){desenharImp()}});
 $('#impSalvar').addEventListener('click',async()=>{
   const sel=impItens.filter(x=>x.ok&&x.valor>0);if(!sel.length)return;
   const mapa=new Map();
-  for(const x of sel){const m=mesDe(x.data);if(!mapa.has(m))mapa.set(m,[...(store.meses.get(m)||[])]);
-    const tipo=catDe(x.cat).tipo==='r'?'r':x.tipo==='r'?'d':x.tipo;
-    mapa.get(m).push(limpo({id:novoId(),tipo,valor:x.valor,desc:x.desc.trim()||'Compra',cat:x.cat,data:x.data,pago:x.data<=hoje()}));
+  const datas=[];
+  for(const x of sel){
+    const tipo=catDe(x.cat).tipo==='r'?'r':x.tipo==='r'?'d':x.tipo,n=Math.max(1,x.n||1),g=novoId(),d0=x.prox?passoData(x.data,'m',x.prox):x.data;
+    const parte=Math.floor(x.valor/n),sobra=x.valor-parte*n;
+    for(let i=0;i<n;i++){
+      const dt=passoData(d0,'m',i),m=mesDe(dt);if(!mapa.has(m))mapa.set(m,[...(store.meses.get(m)||[])]);
+      const it={id:n>1?g+'_'+(i+1):g,tipo,valor:parte+(i===0?sobra:0),desc:x.desc.trim()||'Compra',cat:x.cat,data:dt,pago:dt<=hoje()};
+      if(n>1){it.grupo=g;it.parcela=i+1;it.total=n}
+      mapa.get(m).push(limpo(it));if(!i)datas.push(dt);
+    }
     lembrar(x.desc.trim(),x.cat,tipo,x.valor)}
-  try{await salvarMeses(mapa);fechar('#veuImp');const m0=mesDe(sel[0].data);if(m0!==mes)irMes(m0);else desenhar();toast(sel.length+' lançamentos salvos.')}catch(e){falhou(e)}
+  try{await salvarMeses(mapa);fechar('#veuImp');const m0=mesDe(datas[0]);if(m0!==mes)irMes(m0);else desenhar();toast(sel.length+' lançamentos salvos.')}catch(e){falhou(e)}
 });
 
 /* ---------- início ---------- */
@@ -1168,7 +1209,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='8';
+const VERSAO_APP='9';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
