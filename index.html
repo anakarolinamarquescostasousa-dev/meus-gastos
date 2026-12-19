@@ -19,58 +19,59 @@
 --line:light-dark(#ececec,#2a2f34);--band:light-dark(#efefef,#22262a);--red:light-dark(#e04a12,#ff7a5c);--vermelho:#e8251a;--green:light-dark(#2e9d3a,#5fd36c);--ok:#9ccc2e;--no:#f0384c;--soft:light-dark(#eef1f3,#22262a);--bar:light-dark(#8fb4bd,#2c444b)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #4a90e2;outline-offset:2px}
 .wrap{max-width:640px;margin:0 auto}
 [hidden]{display:none!important}
 /* topo */
-header.topo{background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 6px}
-.botoes{display:flex;align-items:center;justify-content:center;gap:12px}
-.redondo{width:38px;height:38px;border-radius:19px;border:0;background:var(--soft);color:var(--mute);display:grid;place-items:center;padding:0}
-.redondo svg{width:19px;height:19px}
-.redondo.grande{width:50px;height:50px;border-radius:25px;color:#fff}
-.redondo.grande svg{width:24px;height:24px}
+header.topo{background:var(--bg);padding:calc(4px + env(safe-area-inset-top)) 12px 2px}
+.botoes{display:flex;align-items:center;justify-content:center;gap:10px}
+.redondo{width:32px;height:32px;border-radius:16px;border:0;background:var(--soft);color:var(--mute);display:grid;place-items:center;padding:0}
+.redondo svg{width:16px;height:16px}
+.redondo.grande{width:42px;height:42px;border-radius:21px;color:#fff}
+.redondo.grande svg{width:20px;height:20px}
 .lanc{background:#f26b2a!important;box-shadow:0 3px 10px #f26b2a55}
 .rlt{background:#f5b91c!important;box-shadow:0 3px 10px #f5b91c55}
-.mesnav{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.mesnav .seta{width:46px;height:44px;border:0;background:none;color:var(--seta);padding:10px 14px;border-radius:12px}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.mesnav .seta{width:40px;height:40px;border:0;background:none;color:var(--seta);padding:10px 14px;border-radius:12px}
 .mesnav .seta svg{width:100%;height:100%}
-.mesnav h1{margin:0;font-weight:300;font-size:19px;letter-spacing:.03em;text-align:center;background:var(--band);border-radius:0 0 30px 30px;padding:5px 26px 7px}
+.mesnav h1{margin:0;font-weight:300;font-size:16px;letter-spacing:.03em;text-align:center;background:var(--band);border-radius:0 0 24px 24px;padding:4px 22px 6px}
 .busca{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-top:8px}
 .aviso{background:#ffe9a8;color:#3b3000;font-size:14px;padding:10px 16px;text-align:center}
 .aviso u{cursor:pointer}
 /* lista do mês */
 .grupo{margin-top:14px}
 .grupo:first-child{margin-top:10px}
-.gcab{display:flex;align-items:center;gap:6px;background:var(--band);padding:0 16px 0 0;height:30px;font-weight:600;font-size:14px;border-top:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
-.gcab .q{width:26px;height:20px;flex:none;margin-inline-start:8px;clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%,40% 50%)}
+.gcab{display:flex;align-items:center;gap:6px;background:var(--band);padding:0 16px 0 0;height:26px;font-weight:600;font-size:13px;border-top:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.gcab .q{width:22px;height:17px;flex:none;margin-inline-start:8px;clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%,40% 50%)}
 .gcab .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gcab .t{white-space:nowrap}
-.item{display:flex;align-items:center;gap:6px;padding:0 12px 0 2px;min-height:52px;border-bottom:1px solid var(--line);margin-inline-start:12px}
-.item .info{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;text-align:start;padding:5px 0;min-height:52px}
-.dia{width:34px;flex:none;text-align:center;line-height:1}
-.dia b{display:block;font-weight:300;font-size:26px;letter-spacing:-.02em}
+.item{display:flex;align-items:center;gap:6px;padding:0 12px 0 2px;min-height:46px;border-bottom:1px solid var(--line);margin-inline-start:12px}
+.item .info{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;text-align:start;padding:4px 0;min-height:46px}
+.dia{width:30px;flex:none;text-align:center;line-height:1}
+.dia b{display:block;font-weight:300;font-size:22px;letter-spacing:-.02em}
 .dia small{display:block;font-size:9px;color:var(--mute);text-transform:uppercase;margin-top:2px;font-weight:400}
 .dia.hoje b{color:#2f6fb3}
 .item .txt{flex:1}
-.item .t{display:block;font-size:16px;font-weight:300;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t{display:block;font-size:15px;font-weight:300;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .s{display:block;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .v{font-size:16px;font-weight:300;white-space:nowrap;color:var(--red)}
+.item .v{font-size:15px;font-weight:300;white-space:nowrap;color:var(--red)}
 .item .v.r,.item .v.e{color:var(--green)}
 .st{flex:none;width:30px;height:40px;border:0;background:none;display:grid;place-items:center;padding:0}
 .st i{width:17px;height:17px;border-radius:4px;display:grid;place-items:center;background:var(--no);color:#fff}
 .st.on i{background:var(--ok)}
 .st svg{width:12px;height:12px}
-.vazio{text-align:center;color:var(--mute);padding:40px 20px;font-weight:300}
-.vazio b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px;font-weight:400}
+.vazio{text-align:center;color:var(--mute);padding:36px 20px;font-weight:300;font-size:14px}
+.vazio b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px;font-weight:400}
 /* barra de saldo */
-.saldo{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bar);color:#fff;padding:0 0 env(safe-area-inset-bottom);border:0;width:100%;text-align:start;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%)}
-.saldo .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 40px 0 18px}
-.saldo .in .ic{width:22px;height:22px;border-radius:6px;background:#fff;color:var(--bar);display:grid;place-items:center;flex:none}
-.saldo .in span.l{flex:1;font-size:17px;font-weight:300}
-.saldo .in b{font-size:17px;font-weight:300;white-space:nowrap}
+.saldo{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:5;background:var(--bar);color:#fff;padding:0;border:0;width:100%;text-align:start;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%)}
+html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom);background:var(--bg);z-index:4}
+.saldo .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:8px;height:38px;padding:0 40px 0 18px}
+.saldo .in .ic{width:18px;height:18px;border-radius:6px;background:#fff;color:var(--bar);display:grid;place-items:center;flex:none}
+.saldo .in span.l{flex:1;font-size:15px;font-weight:300}
+.saldo .in b{font-size:15px;font-weight:300;white-space:nowrap}
 .saldo .in b.neg{color:#ffe1dc}
 .resumo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 4px}
 .resumo div{background:var(--soft);border-radius:12px;padding:10px 12px}
@@ -119,8 +120,8 @@ header.topo{background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12
 @keyframes sobe{from{transform:translateY(40px);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
 .sheet .topo{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-8px;background:var(--card);padding:6px 0 8px;z-index:1}
-.sheet h2{margin:0;font-size:20px;font-weight:600}
-.x{width:44px;height:44px;border-radius:22px;border:0;background:var(--soft);font-size:22px;flex:none}
+.sheet h2{margin:0;font-size:17px;font-weight:500}
+.x{width:36px;height:36px;border-radius:18px;border:0;background:var(--soft);font-size:19px;flex:none}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:6px 0 12px}
 .seg button{flex:1;height:40px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--mute);font-size:15px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
@@ -145,7 +146,7 @@ textarea.inp{height:70px;padding:10px 14px}
 .btn.peq{height:48px;margin:0;font-size:15px}
 .btn:disabled{opacity:.5}
 .nota{font-size:13px;color:var(--mute);margin:6px 0}
-.op{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:54px;border:0;border-top:1px solid var(--line);background:none;text-align:start;font-size:16px;padding:0 4px}
+.op{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border:0;border-top:1px solid var(--line);background:none;text-align:start;font-size:15px;font-weight:300;padding:0 4px}
 .lista-op .op:first-child{border-top:0}
 .op .marca{width:26px;height:26px;border-radius:13px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
 .op[aria-pressed=true] .marca{background:#2e9d3a;border-color:#2e9d3a;color:#fff}
@@ -167,7 +168,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .prog{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:10px 0}
 .prog i{display:block;height:100%;width:0;background:#2e9d3a;transition:width .2s}
 .rodape{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);padding:6px 0 4px}
-.toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}
 .toast button{background:none;border:0;color:#ffd166;font-weight:600;min-height:32px}
 </style>
 </head>
@@ -192,7 +193,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 <div class="aviso" id="aviso" hidden></div>
 <main class="wrap" id="lista"></main>
 
-<button class="saldo" id="barSaldo" aria-label="Ver resumo do mês"><div class="in"><span class="ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="3" y="5" width="18" height="4" rx="1"/><rect x="3" y="11" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="3" rx="1"/></svg></span><span class="l">saldo</span><b id="saldo">R$ 0,00</b></div></button>
+<button class="saldo" id="barSaldo" aria-label="Ver resumo do mês"><div class="in"><span class="ic"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="3" y="5" width="18" height="4" rx="1"/><rect x="3" y="11" width="18" height="4" rx="1"/><rect x="3" y="17" width="18" height="3" rx="1"/></svg></span><span class="l">saldo</span><b id="saldo">R$ 0,00</b></div></button>
 
 <input type="file" id="arqPrint" accept="image/*" multiple hidden>
 <input type="file" id="arqBk" accept=".json,application/json" hidden>
@@ -309,7 +310,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 5</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 6</p>
   </div>
 </div>
 
@@ -1061,7 +1062,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='5';
+const VERSAO_APP='6';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
