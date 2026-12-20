@@ -227,6 +227,13 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .imp .catb .ch{color:var(--mute)}
 .imp input[type=date]{min-width:0;width:100%}
 .avx{border:0;background:none;font-size:20px;line-height:1;padding:0 0 0 10px;color:inherit;vertical-align:middle}
+
+.campo .q{width:28px;height:28px;border-radius:5px;flex:none;border:1px solid var(--line)}
+.campo select{border:0;background:none;color:var(--mute);font-size:16px;font-weight:300;text-align:end;max-width:60%;-webkit-appearance:none;appearance:none}
+.corprev{display:flex;align-items:center;gap:12px;margin-bottom:12px}.corprev span{width:48px;height:48px;border-radius:8px;border:1px solid var(--line)}.corprev b{font-weight:400;color:var(--mute)}
+.grade{display:grid;grid-template-columns:repeat(18,1fr);gap:2px}
+.grade i{aspect-ratio:1;border-radius:2px;cursor:pointer}
+.grade i.sel{outline:3px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -376,27 +383,36 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 12</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 13</p>
   </div>
 </div>
 
-<div class="veu" id="veuCats" hidden>
-  <div class="sheet">
-    <div class="topo"><h2>Minhas categorias</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
-    <div class="seg" id="cgTipo">
+<section class="tela" id="telaCats" hidden>
+  <div class="cab"><button class="voltar" data-sai="telaCats" aria-label="Voltar"><svg viewBox="0 0 32 26" fill="currentColor" opacity=".55"><path d="M0 13L13 0v8h19v10H13v8z"/></svg></button><h2>categorias</h2><button class="ok" id="cgMais" aria-label="Nova categoria"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="17"/><path d="M20 11v18M11 20h18" stroke-linecap="round"/></svg></button></div>
+  <div class="wrap"><div class="seg" id="cgTipo" style="margin:4px 12px 8px">
       <button type="button" data-v="d" aria-pressed="true">Despesas</button>
       <button type="button" data-v="r" aria-pressed="false">Receitas</button>
-    </div>
-    <div class="catlist" id="cgLista"></div>
-    <span class="rot">Nova categoria</span>
-    <div class="novacat">
-      <input class="inp" id="cgNova" placeholder="Nome">
-      <select class="inp" id="cgPai"></select>
-      <button type="button" class="btn peq" id="cgAdd">Adicionar</button>
-    </div>
-    <p class="nota">Toque no lápis para renomear. Lançamentos antigos não somem se você apagar uma categoria.</p>
-  </div>
-</div>
+    </div><div class="cartao" id="cgLista"></div></div>
+</section>
+
+<section class="tela sobre" id="telaCatEd" hidden>
+  <div class="cab cat"><button class="voltar" data-sai="telaCatEd" aria-label="Voltar"><svg viewBox="0 0 32 26" fill="currentColor" opacity=".55"><path d="M0 13L13 0v8h19v10H13v8z"/></svg></button><h2 id="ceTit">nova categoria</h2><button class="ok" id="ceOk" aria-label="Salvar"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="17"/><path d="M12 20.5l5.5 5.5L28.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="wrap"><div class="cartao">
+    <label class="campo"><span>descrição</span><input id="ceNome" autocapitalize="sentences"><span class="ch">›</span></label>
+    <button type="button" class="campo" id="ceCorBtn"><span>cor</span><span class="q" id="ceCor"></span><span class="ch">›</span></button>
+    <label class="campo"><span>dentro de</span><select id="cePai"></select><span class="ch">›</span></label>
+    <div id="ceSubs"></div>
+    <div class="bloco"><button type="button" class="btn perigo" id="ceDel" hidden>Excluir categoria</button></div>
+  </div></div>
+</section>
+
+<section class="tela sobre" id="telaCor" hidden style="z-index:34">
+  <div class="cab cat"><button class="voltar" data-sai="telaCor" aria-label="Voltar"><svg viewBox="0 0 32 26" fill="currentColor" opacity=".55"><path d="M0 13L13 0v8h19v10H13v8z"/></svg></button><h2>selecione a cor</h2><button class="ok" id="corOk" aria-label="Usar esta cor"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><circle cx="20" cy="20" r="17"/><path d="M12 20.5l5.5 5.5L28.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="wrap"><div class="cartao" style="padding:14px">
+    <div class="corprev"><span id="corPrev"></span><b id="corHex"></b></div>
+    <div class="grade" id="corGrade"></div>
+  </div></div>
+</section>
 
 <div class="veu" id="veuInst" hidden>
   <div class="sheet">
@@ -965,35 +981,60 @@ $('#opHoje').addEventListener('click',()=>{fechar('#veuMais');irMes(mesDe(hoje()
 $('#opInst').addEventListener('click',()=>{fechar('#veuMais');abrir('#veuInst')});
 
 /* categorias */
-let cgTipo='d',cgEdit=null;
+let cgTipo='d',ce=null,corSel=null;
 function desenharCg(){
   setSeg('#cgTipo',cgTipo);
-  const linha=(c,f)=>cgEdit===c.id
-    ?`<div class="${f?'filho':''}"><input id="cgRen" value="${esc(c.nome)}" aria-label="Novo nome"><button type="button" data-ok="${esc(c.id)}" aria-label="Salvar nome">✓</button></div>`
-    :`<div class="${f?'filho':''}"><span><span class="dot" style="background:${esc(c.cor)}"></span>${esc(c.nome)}</span><button type="button" data-ren="${esc(c.id)}" aria-label="Renomear ${esc(c.nome)}">✎</button><button type="button" data-del="${esc(c.id)}" aria-label="Apagar ${esc(c.nome)}">×</button></div>`;
-  $('#cgLista').innerHTML=raizes(cgTipo).map(c=>linha(c,false)+filhos(c.id).map(f=>linha(f,true)).join('')).join('');
-  $('#cgPai').innerHTML=opcoesPai(cgTipo,'');
-  if(cgEdit)setTimeout(()=>$('#cgRen')?.focus(),30);
+  const ord=a=>[...a].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR'));
+  $('#cgLista').innerHTML=ord(raizes(cgTipo)).map(c=>{const fs=ord(filhos(c.id));return `<button type="button" class="catl" data-ed="${esc(c.id)}"><span class="q" style="background:${esc(c.cor)}"></span><span class="nm">${esc(c.nome)}${fs.length?`<small>${esc(fs.map(f=>f.nome).join(', '))}</small>`:''}</span><span class="ch">›</span></button>`}).join('');
 }
 async function salvarCats(nova){
-  try{await setCfg('cats',nova);cats=nova;if(!$('#veuCats').hidden)desenharCg();desenhar();return true}catch(e){falhou(e);return false}
+  try{await setCfg('cats',nova);cats=nova;if(!$('#telaCats').hidden)desenharCg();if(ce&&!$('#telaCatEd').hidden)desenharCe();desenhar();return true}catch(e){falhou(e);return false}
 }
-$('#opCats').addEventListener('click',()=>{fechar('#veuMais');cgEdit=null;desenharCg();abrir('#veuCats')});
-$('#cgTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cgTipo=b.dataset.v;cgEdit=null;desenharCg()});
-$('#cgLista').addEventListener('click',e=>{
-  const r=e.target.closest('[data-ren]'),ok=e.target.closest('[data-ok]'),del=e.target.closest('[data-del]');
-  if(r){cgEdit=r.dataset.ren;desenharCg();return}
-  if(ok){const n=$('#cgRen').value.trim();cgEdit=null;if(n)salvarCats(cats.map(c=>c.id===ok.dataset.ok?{...c,nome:n}:c));else desenharCg();return}
-  if(del){const id=del.dataset.del;
-    if(filhos(id).length)return toast('Apague as subcategorias dela primeiro.');
-    if(raizes(cgTipo).length<=1&&!catDe(id).pai)return toast('Deixe pelo menos uma categoria.');
-    salvarCats(cats.filter(c=>c.id!==id))}
+function abrirCe(id,pai){
+  const c=id?catDe(id):null;
+  ce=c?{id:c.id,nome:c.nome,cor:c.cor,pai:c.pai||null,tipo:c.tipo}:{id:null,nome:'',cor:pai?catDe(pai).cor:CORES[raizes(cgTipo).length%CORES.length],pai:pai||null,tipo:cgTipo};
+  $('#ceTit').textContent=c?'editar categoria':pai?'nova subcategoria':'nova categoria';
+  $('#ceNome').value=ce.nome;desenharCe();$('#telaCatEd').hidden=false;$('#telaCatEd').scrollTop=0;
+  if(!c)setTimeout(()=>$('#ceNome').focus(),60);
+}
+function desenharCe(){
+  $('#ceCor').style.background=ce.cor;
+  const temFilhos=ce.id&&filhos(ce.id).length;
+  $('#cePai').innerHTML='<option value="">nenhuma (principal)</option>'+raizes(ce.tipo).filter(c=>c.id!==ce.id).sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR')).map(c=>`<option value="${esc(c.id)}"${c.id===ce.pai?' selected':''}>${esc(c.nome)}</option>`).join('');
+  $('#cePai').disabled=!!temFilhos;
+  const subs=ce.id&&!ce.pai?[...filhos(ce.id)].sort((x,y)=>x.nome.localeCompare(y.nome,'pt-BR')):[];
+  $('#ceSubs').innerHTML=ce.id&&!ce.pai?'<div class="rot bloco">subcategorias</div>'+subs.map(f=>`<button type="button" class="catl" data-sub="${esc(f.id)}"><span class="q" style="background:${esc(f.cor)}"></span><span class="nm">${esc(f.nome)}</span><span class="ch">›</span></button>`).join('')+`<button type="button" class="catl" data-novasub="1"><span class="q" style="background:none;border:1px dashed var(--mute)"></span><span class="nm">+ nova subcategoria</span></button>`:'';
+  $('#ceDel').hidden=!ce.id;
+}
+$('#opCats').addEventListener('click',()=>{fechar('#veuMais');desenharCg();$('#telaCats').hidden=false});
+$('#cgTipo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cgTipo=b.dataset.v;desenharCg()});
+$('#cgLista').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)abrirCe(b.dataset.ed)});
+$('#cgMais').addEventListener('click',()=>abrirCe(null));
+$('#ceSubs').addEventListener('click',e=>{const b=e.target.closest('.catl');if(!b)return;if(b.dataset.sub)abrirCe(b.dataset.sub);else abrirCe(null,ce.id)});
+$('#cePai').addEventListener('change',()=>{ce.pai=$('#cePai').value||null});
+$('#ceNome').addEventListener('input',()=>{ce.nome=$('#ceNome').value});
+$('#ceOk').addEventListener('click',async()=>{
+  const n=$('#ceNome').value.trim();if(!n){toast('Escreva a descrição.');$('#ceNome').focus();return}
+  if(cats.some(c=>c.id!==ce.id&&c.tipo===ce.tipo&&(c.pai||null)===ce.pai&&c.nome.toLowerCase()===n.toLowerCase()))return toast('Essa categoria já existe.');
+  const nova=ce.id?cats.map(c=>c.id===ce.id?{...c,nome:n,cor:ce.cor,pai:ce.pai}:c):[...cats,{id:novoId(),nome:n,tipo:ce.tipo,pai:ce.pai,cor:ce.cor}];
+  const voltarPara=ce.pai||null;
+  if(await salvarCats(nova)){toast('Categoria salva.');if(voltarPara)abrirCe(voltarPara);else $('#telaCatEd').hidden=true}
 });
-$('#cgLista').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cgRen'){e.preventDefault();$('#cgLista [data-ok]')?.click()}});
-$('#cgAdd').addEventListener('click',()=>{const n=$('#cgNova').value.trim(),pai=$('#cgPai').value||null;if(!n)return;
-  if(cats.some(c=>c.tipo===cgTipo&&c.pai===pai&&c.nome.toLowerCase()===n.toLowerCase()))return toast('Essa categoria já existe.');
-  $('#cgNova').value='';salvarCats([...cats,{id:novoId(),nome:n,tipo:cgTipo,pai,cor:pai?catDe(pai).cor:CORES[raizes(cgTipo).length%CORES.length]}])});
-$('#cgNova').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#cgAdd').click()}});
+$('#ceDel').addEventListener('click',async()=>{
+  const id=ce.id;if(!id)return;
+  if(filhos(id).length)return toast('Apague as subcategorias dela primeiro.');
+  if(raizes(ce.tipo).length<=1&&!ce.pai)return toast('Deixe pelo menos uma categoria.');
+  const antes=cats,pai=ce.pai;
+  if(await salvarCats(cats.filter(c=>c.id!==id))){if(pai)abrirCe(pai);else $('#telaCatEd').hidden=true;toast('Categoria apagada. Os lançamentos antigos continuam.',async()=>{await salvarCats(antes)})}
+});
+/* seletor de cor */
+const GRADE=(()=>{const out=[],L=[30,36,42,48,54,60,66,72,77,82,86,90,93,96];for(let l=0;l<L.length;l++)for(let h=0;h<18;h++)out.push(`hsl(${h*20},${l<2?85:80}%,${L[l]}%)`);
+  const cinza=[];for(let k=0;k<18;k++){const v=Math.round(k*255/17);cinza.push(`rgb(${v},${v},${v})`)}return [...cinza,...out]})();
+const paraHex=c=>{const d=document.createElement('canvas').getContext('2d');d.fillStyle=c;return d.fillStyle};
+function desenharCor(){$('#corPrev').style.background=corSel;$('#corHex').textContent=paraHex(corSel).toUpperCase();$$('#corGrade i').forEach(i=>i.classList.toggle('sel',paraHex(i.dataset.c)===paraHex(corSel)))}
+$('#ceCorBtn').addEventListener('click',()=>{corSel=ce.cor;if(!$('#corGrade').children.length)$('#corGrade').innerHTML=GRADE.map(c=>`<i data-c="${c}" style="background:${c}"></i>`).join('');desenharCor();$('#telaCor').hidden=false});
+$('#corGrade').addEventListener('click',e=>{const i=e.target.closest('i');if(!i)return;corSel=paraHex(i.dataset.c);desenharCor()});
+$('#corOk').addEventListener('click',()=>{ce.cor=paraHex(corSel);desenharCe();$('#telaCor').hidden=true});
 
 /* ---------- salvar arquivo (compartilhar no iPhone) ---------- */
 async function entregarArquivo(nome,conteudo,tipo){
@@ -1238,7 +1279,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='12';
+const VERSAO_APP='13';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
