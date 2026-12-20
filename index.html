@@ -234,6 +234,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .grade{display:grid;grid-template-columns:repeat(18,1fr);gap:2px}
 .grade i{aspect-ratio:1;border-radius:2px;cursor:pointer}
 .grade i.sel{outline:3px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
+#veuConf{z-index:26}
 </style>
 </head>
 <body>
@@ -383,7 +384,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 13</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 14</p>
   </div>
 </div>
 
@@ -812,7 +813,7 @@ function abrirForm(l){
   setSeg('#fTipo',fm.tipo);mostrarValor();
   $('#fDesc').value=fm.desc||'';$('#fData').value=fm.data;$('#fPago').checked=!!fm.pago;$('#fObs').value=fm.obs||'';$('#fParc').value=2;
   $('#fRepBtn').hidden=!novo;$('#fNova').hidden=true;$('#telaCat').hidden=true;$('#telaRecor').hidden=true;
-  $('#fEscopo').hidden=novo||!(l.rec||l.grupo);setSeg('#fEsc','um');
+  $('#fEscopo').hidden=true;setSeg('#fEsc','um');
   $('#fExcluir').hidden=novo;
   $('#sugestoes').innerHTML=Object.values(memo).sort((a,b)=>b.t-a.t).slice(0,150).map(m=>`<option value="${esc(m.desc)}">`).join('');
   desenharChips();atualizarRep();
@@ -847,6 +848,15 @@ $('#fDesc').addEventListener('change',()=>{
 
 $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
+  {const o=fm.orig;if(o&&(o.rec||o.grupo)&&!fm.escOk){
+    if(!fm.valor||!fm.cat){}else{
+    const parc=o.total?'parcelas':'lançamentos';
+    $('#cTit').textContent=o.rec?'Conta que se repete':o.total?'Compra parcelada':'Lançamento que se repete';
+    $('#cTxt').textContent=o.rec?'Quer alterar também os próximos meses?':`Este lançamento faz parte de uma série (${o.total?o.parcela+'/'+o.total:'repetição'}). O que você quer alterar?`;
+    $('#cBtns').innerHTML=o.rec?'<button class="btn" data-esc="prox">Este e os próximos</button><button class="btn sec" data-esc="um">Só este</button><button class="btn sec" data-esc="nao">Cancelar</button>'
+      :`<button class="btn" data-esc="todas">Todas as ${parc}</button><button class="btn sec" data-esc="prox">Esta e as próximas</button><button class="btn sec" data-esc="ant">Esta e as anteriores</button><button class="btn sec" data-esc="um">Só esta</button><button class="btn sec" data-esc="nao">Cancelar</button>`;
+    abrir('#veuConf');return}}}
+  fm.escOk=false;
   if(!fm.valor){toast('Digite o valor.');$('#fValor').focus();return}
   if(!fm.cat){toast('Escolha uma categoria.');return}
   const data=$('#fData').value||hoje(),pago=$('#fPago').checked,obs=$('#fObs').value.trim();
@@ -866,10 +876,10 @@ $('#form').addEventListener('submit',async e=>{
         await salvarMeses(mapa);
       }
     }else if(fm.esc==='prox'&&o.rec)await editarRecFuturo(o,d);
-    else if(fm.esc==='prox'&&o.grupo){
+    else if(fm.esc!=='um'&&o.grupo&&!o.rec){
       await salvarUm(o,d);
       const campos={tipo:d.tipo,valor:d.valor,desc:d.desc,cat:d.cat,obs:d.obs},mapa=new Map();
-      const dep=x=>x.grupo===o.grupo&&x.id!==o.id&&!x.excluido&&(o.total&&x.parcela?x.parcela>o.parcela:x.data>o.data);
+      const depois=x=>o.total&&x.parcela?x.parcela>o.parcela:x.data>o.data,dep=x=>x.grupo===o.grupo&&x.id!==o.id&&!x.excluido&&(fm.esc==='todas'||(fm.esc==='prox'?depois(x):!depois(x)));
       for(const[m,it]of store.meses)if(it.some(dep))mapa.set(m,it.map(x=>dep(x)?limpo({...x,...campos}):x));
       await salvarMeses(mapa);
     }else await salvarUm(o,d);
@@ -918,6 +928,7 @@ $('#fExcluir').addEventListener('click',()=>{
   abrir('#veuConf');
 });
 $('#cBtns').addEventListener('click',async e=>{
+  {const b=e.target.closest('[data-esc]');if(b){fechar('#veuConf');if(b.dataset.esc==='nao')return;fm.esc=b.dataset.esc;fm.escOk=true;$('#form').requestSubmit();return}}
   const b=e.target.closest('button');if(!b)return;const o=fm.orig;
   if(b.dataset.x==='nao'||!o)return fechar('#veuConf');
   b.disabled=true;
@@ -1279,7 +1290,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='13';
+const VERSAO_APP='14';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
