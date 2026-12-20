@@ -226,6 +226,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .imp .catb .q{width:16px;height:16px;border-radius:3px;flex:none}
 .imp .catb .ch{color:var(--mute)}
 .imp input[type=date]{min-width:0;width:100%}
+.avx{border:0;background:none;font-size:20px;line-height:1;padding:0 0 0 10px;color:inherit;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -375,7 +376,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 11</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 12</p>
   </div>
 </div>
 
@@ -487,7 +488,8 @@ function gravar(ops){/* ops: [[store,key,valor|undefined]] numa transação só 
 async function salvarMeses(mapa){/* mapa: Map(mes -> itens) */
   const ops=[];for(const[m,it]of mapa){const v=it.length?it:undefined;v?store.meses.set(m,v):store.meses.delete(m);ops.push(['meses',m,v])}
   await gravar(ops);
-  atualizarRel();
+  try{localStorage.setItem('mg_mudou',String(Date.now()))}catch(e){}
+  atualizarRel();checarAvisos();
 }
 async function mutarMes(m,fn){const it=(store.meses.get(m)||[]).map(x=>({...x}));const novo=fn(it)||it;await salvarMeses(new Map([[m,novo]]));}
 async function setRec(id,v){v?store.recorr.set(id,v):store.recorr.delete(id);await gravar([['recorr',id,v]])}
@@ -702,15 +704,20 @@ function toast(t,desfazer){
 $('#toastBtn').addEventListener('click',()=>{const f=undoFn;$('#toast').hidden=true;undoFn=null;f&&f()});
 function falhou(e){console.warn(e);toast('Não consegui salvar. Tente de novo.')}
 function aviso(html){const a=$('#aviso');a.innerHTML=html||'';a.hidden=!html}
+const contarItens=()=>[...store.meses.values()].reduce((a,it)=>a+it.filter(x=>!x.excluido).length,0);
 function checarAvisos(){
   const noIcone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const temDados=store.meses.size>0;
   if(!noIcone){aviso('Você está no navegador. Para seus dados ficarem guardados de vez, <u id="avInst">coloque o app na tela de início</u> e use sempre pelo ícone.');return}
-  const ult=store.cfg.ultimoBackup;
-  if(temDados&&(!ult||Date.now()-ult>30*864e5)){aviso('Faz tempo que você não faz backup. <u id="avBk">Fazer backup agora</u>');return}
+  const n=contarItens(),ult=store.cfg.ultimoBackup,qtd=store.cfg.bkQtd||0,mudou=+(localStorage.getItem('mg_mudou')||0);
+  if(!n){aviso('O app está vazio. Se você tem um backup, <u id="avRest">restaure aqui</u>.');return}
+  if(qtd&&n<qtd*0.7){aviso(`Atenção: o app tem ${n} lançamentos, bem menos que os ${qtd} do último backup. <u id="avRest">Restaurar backup</u> · <u id="avBkF">salvar assim mesmo</u>`);return}
+  /* lembrete diário: só aparece uma vez por dia, por mudanças feitas antes de hoje que ainda não estão no backup */
+  const iniHoje=new Date(hoje()+'T00:00:00').getTime(),dispensou=localStorage.getItem('mg_bkDisp')===hoje();
+  const pendente=!ult||(mudou>ult&&mudou<iniHoje);
+  if(!dispensou&&pendente&&!(ult&&ult>=iniHoje)){aviso((ult?'Tem lançamentos novos fora do backup. ':'Você ainda não tem backup. ')+'<u id="avBk">Atualizar backup no iCloud</u> <button type="button" class="avx" id="avX" aria-label="Agora não">×</button>');return}
   aviso('');
 }
-$('#aviso').addEventListener('click',e=>{if(e.target.id==='avInst')abrir('#veuInst');if(e.target.id==='avBk')fazerBackup()});
+$('#aviso').addEventListener('click',e=>{const id=e.target.id;if(id==='avInst')abrir('#veuInst');if(id==='avBk')fazerBackup();if(id==='avBkF')fazerBackup(true);if(id==='avRest'){$('#arqBk').value='';$('#arqBk').click()}if(id==='avX'){try{localStorage.setItem('mg_bkDisp',hoje())}catch(_){}aviso('')}});
 
 /* ---------- ações ---------- */
 const limpo=l=>{const o={id:l.id,tipo:l.tipo,valor:l.valor,desc:l.desc,cat:l.cat,data:l.data,pago:!!l.pago};
@@ -999,13 +1006,15 @@ async function entregarArquivo(nome,conteudo,tipo){
 }
 
 /* backup */
-async function fazerBackup(){
+async function fazerBackup(forcar){
   fechar('#veuMais');
+  const n=contarItens(),qtd=store.cfg.bkQtd||0;
+  if(forcar!==true&&(!n||(qtd&&n<qtd*0.7))){toast(n?'O app tem bem menos lançamentos que o último backup. Confira antes.':'O app está vazio. Não vou salvar um backup em branco.');checarAvisos();return}
   const dados={app:'meus-gastos',versao:1,criado:new Date().toISOString(),meses:Object.fromEntries(store.meses),recorr:Object.fromEntries(store.recorr),cats};
   const ok=await entregarArquivo('backup-meus-gastos-'+hoje()+'.json',JSON.stringify(dados),'application/json');
-  if(ok){await setCfg('ultimoBackup',Date.now());toast('Backup pronto. Guarde no iCloud Drive ou no Arquivos.');checarAvisos()}
+  if(ok){await setCfg('bkQtd',n);await setCfg('ultimoBackup',Date.now());toast('Backup pronto. Guarde no iCloud Drive ou no Arquivos.');checarAvisos()}
 }
-$('#opBk').addEventListener('click',fazerBackup);
+$('#opBk').addEventListener('click',()=>fazerBackup());
 let restDados=null;
 $('#opRest').addEventListener('click',()=>{fechar('#veuMais');$('#arqBk').value='';$('#arqBk').click()});
 $('#arqBk').addEventListener('change',async()=>{
@@ -1031,7 +1040,7 @@ $('#restOk').addEventListener('click',async()=>{
     await gravar(ops);
     store.meses=new Map(Object.entries(d.meses));store.recorr=new Map(Object.entries(d.recorr||{}));
     if(Array.isArray(d.cats)&&d.cats.length){store.cfg.cats=d.cats;cats=d.cats}
-    fechar('#veuRest');desenhar();toast('Backup restaurado.');
+    fechar('#veuRest');desenhar();checarAvisos();toast('Backup restaurado.');
   }catch(e){falhou(e)}
 });
 
@@ -1229,7 +1238,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='11';
+const VERSAO_APP='12';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
