@@ -26,7 +26,7 @@ button{cursor:pointer}
 .wrap{max-width:640px;margin:0 auto}
 [hidden]{display:none!important}
 /* topo */
-header.topo{background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 12px 2px}
+header.topo{position:sticky;top:0;z-index:6;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 12px 2px}
 .botoes{display:flex;align-items:center;justify-content:center;gap:10px}
 .redondo{width:32px;height:32px;border-radius:16px;border:0;background:var(--soft);color:var(--mute);display:grid;place-items:center;padding:0}
 .redondo svg{width:16px;height:16px}
@@ -384,7 +384,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 14</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 15</p>
   </div>
 </div>
 
@@ -1290,7 +1290,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='14';
+const VERSAO_APP='15';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
