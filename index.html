@@ -237,14 +237,16 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 #veuConf{z-index:26}
 .op.cfg{display:flex;align-items:center;gap:12px}.op.cfg>span{flex:1;text-align:start}.op.cfg small{display:block;font-size:12.5px;color:var(--mute);font-weight:300}
 #telaCalc .voltar{background:#5fc7c7}
-#telaCalc .cartao{min-height:calc(100vh - 80px);display:flex;flex-direction:column}
-.cv{text-align:center;padding:40px 14px 6px}
+#telaCalc{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#telaCalc .wrap{flex:1;min-height:0;width:100%;display:flex;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#telaCalc .cartao{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
+.cv{text-align:center;padding:24px 14px 4px}
 .cv .ex{font-size:15px;color:var(--mute);min-height:20px;font-weight:300;word-break:break-all}
 .cv .rs{font-size:30px;font-weight:400;margin-top:6px}
 .cac{display:flex;justify-content:flex-end;gap:16px;padding:16px 14px;color:var(--mute);font-size:14px}
 .cac button{background:none;border:0;color:inherit;font-size:14px;display:flex;align-items:center;gap:5px}
 .cac svg{width:18px;height:18px}
-.kp{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:14px 26px 22px}
+.kp{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 20px 16px}
 .kp button{height:48px;border:0;border-radius:6px;background:#ececee;font-size:18px;font-weight:300;color:var(--ink)}
 .kp button:active{filter:brightness(.9)}
 .kp .c{background:#f4511e;color:#fff}
@@ -416,7 +418,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 17</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 18</p>
   </div>
 </div>
 
@@ -1356,7 +1358,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='17';
+const VERSAO_APP='18';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
