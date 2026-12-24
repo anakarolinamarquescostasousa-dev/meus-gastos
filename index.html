@@ -235,6 +235,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .grade i{aspect-ratio:1;border-radius:2px;cursor:pointer}
 .grade i.sel{outline:3px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
 #veuConf{z-index:26}
+.op.cfg{display:flex;align-items:center;gap:12px}.op.cfg>span{flex:1;text-align:start}.op.cfg small{display:block;font-size:12.5px;color:var(--mute);font-weight:300}
 </style>
 </head>
 <body>
@@ -379,12 +380,14 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <div class="topo"><h2>Mais opções</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <button class="op" id="opHoje">Voltar para o mês atual <span>›</span></button>
     <button class="op" id="opAgr">Agrupar por <span id="agrAtual" class="nota"></span></button>
+    <label class="op cfg"><span>Pagamento automático<small>marca como pago/recebido quando chega a data</small></span><input type="checkbox" class="chave" id="cfgAuto"></label>
+    <label class="op cfg"><span>Considerar compensadas<small>o saldo conta só o que já foi pago ou recebido</small></span><input type="checkbox" class="chave" id="cfgComp"></label>
     <button class="op" id="opCats">Minhas categorias <span>›</span></button>
     <button class="op" id="opBk">Fazer backup agora <span id="bkQuando" class="nota"></span></button>
     <button class="op" id="opRest">Restaurar um backup <span>›</span></button>
     <button class="op" id="opExp">Exportar planilha (CSV) <span>›</span></button>
     <button class="op" id="opInst">Colocar na tela de início do iPhone <span>›</span></button>
-    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 15</p>
+    <p class="nota" style="text-align:center;margin-top:14px">Meus Gastos · versão 16</p>
   </div>
 </div>
 
@@ -527,6 +530,22 @@ const raizes=t=>cats.filter(c=>c.tipo===t&&!c.pai);
 const filhos=id=>cats.filter(c=>c.pai===id);
 
 /* itens de um mês: salvos + contas fixas que ainda não viraram lançamento */
+/* pagamento automático: marca como pago o que já venceu (menos o que você desmarcou à mão) */
+let autoRodando=false;
+async function pagarVencidos(){
+  if(autoRodando||store.cfg.autoPago===false)return;autoRodando=true;
+  try{
+    const h=hoje(),mh=mesDe(h),mapa=new Map();
+    for(const[m,it]of store.meses){if(m>mh)continue;
+      if(it.some(x=>!x.excluido&&!x.pago&&!x.naoAuto&&x.data<=h))mapa.set(m,it.map(x=>!x.excluido&&!x.pago&&!x.naoAuto&&x.data<=h?{...x,pago:true}:x))}
+    for(const r of recs()){if(r.inicio>mh)continue;
+      for(let m=r.inicio;m<=mh&&(!r.fim||m<=r.fim);m=somaMes(m,1)){
+        const it=mapa.get(m)||store.meses.get(m)||[];if(it.some(x=>x.grupo===r.id))continue;
+        const dt=dataNoMes(m,r.dia);if(dt>h)continue;
+        mapa.set(m,[...it,limpo({id:r.id+'_'+m,tipo:r.tipo,valor:r.valor,desc:r.desc,cat:r.cat,obs:r.obs||'',data:dt,pago:true,grupo:r.id,rec:true})])}}
+    if(mapa.size){await salvarMeses(mapa);desenhar()}
+  }catch(e){console.warn(e)}finally{autoRodando=false}
+}
 function montar(m,itens){
   const out=(itens||[]).filter(l=>!l.excluido).map(l=>({...l,mes:m}));
   const ocup=new Set((itens||[]).filter(l=>l.grupo).map(l=>l.grupo));
@@ -549,7 +568,7 @@ const somaTxt=v=>'R$ '+(v<0?'-':'')+num(Math.abs(v));
 const sinal=l=>l.tipo==='d'?-l.valor:l.valor;
 function saldoAte(m){
   const ks=[...store.meses.keys(),...recs().map(r=>r.inicio)].filter(k=>k<=m).sort();if(!ks.length)return 0;
-  let s=0;for(let x=ks[0];x<=m;x=somaMes(x,1))s+=totais(montar(x,store.meses.get(x))).saldo;return s;
+  const comp=!!store.cfg.compensadas;let s=0;for(let x=ks[0];x<=m;x=somaMes(x,1)){let its=montar(x,store.meses.get(x));if(comp)its=its.filter(l=>l.pago);s+=totais(its).saldo}return s;
 }
 const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -738,10 +757,10 @@ $('#aviso').addEventListener('click',e=>{const id=e.target.id;if(id==='avInst')a
 
 /* ---------- ações ---------- */
 const limpo=l=>{const o={id:l.id,tipo:l.tipo,valor:l.valor,desc:l.desc,cat:l.cat,data:l.data,pago:!!l.pago};
-  if(l.obs)o.obs=l.obs;if(l.grupo)o.grupo=l.grupo;if(l.total){o.parcela=l.parcela;o.total=l.total}if(l.rec)o.rec=true;return o};
+  if(l.obs)o.obs=l.obs;if(l.grupo)o.grupo=l.grupo;if(l.total){o.parcela=l.parcela;o.total=l.total}if(l.rec)o.rec=true;if(l.naoAuto&&!l.pago)o.naoAuto=true;return o};
 
 async function alternarPago(l){
-  try{await mutarMes(l.mes,itens=>{const i=itens.findIndex(x=>x.id===l.id);if(i>=0)itens[i].pago=!itens[i].pago;else itens.push(limpo({...l,pago:true}));return itens});desenhar()}catch(e){falhou(e)}
+  try{await mutarMes(l.mes,itens=>{const i=itens.findIndex(x=>x.id===l.id);if(i>=0){const x=itens[i];x.pago=!x.pago;if(!x.pago&&x.data<=hoje())x.naoAuto=true;else delete x.naoAuto}else itens.push(limpo({...l,pago:true}));return itens});desenhar()}catch(e){falhou(e)}
 }
 function cliqueItem(e){
   const b=e.target.closest('[data-acao]');if(!b)return;
@@ -860,7 +879,7 @@ $('#form').addEventListener('submit',async e=>{
   if(!fm.valor){toast('Digite o valor.');$('#fValor').focus();return}
   if(!fm.cat){toast('Escolha uma categoria.');return}
   const data=$('#fData').value||hoje(),pago=$('#fPago').checked,obs=$('#fObs').value.trim();
-  const d={tipo:fm.tipo,valor:fm.valor,desc:$('#fDesc').value.trim()||catDe(fm.cat).nome,cat:fm.cat,data,pago,obs};
+  const d={tipo:fm.tipo,valor:fm.valor,desc:$('#fDesc').value.trim()||catDe(fm.cat).nome,cat:fm.cat,data,pago,obs,naoAuto:!pago&&data<=hoje()};
   const btn=$('#fSalvar');btn.disabled=true;
   try{
     const o=fm.orig,nm=mesDe(data);
@@ -987,7 +1006,7 @@ $('#lista').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touch
 $('#lista').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)irMes(somaMes(mes,dx<0?1:-1))});
 
 $('#opAgr').addEventListener('click',()=>{fechar('#veuMais');desenharAgr();$('#veuAgr').hidden=false});
-$('#btnMais').addEventListener('click',()=>{$('#agrAtual').textContent=agrupar;const u=store.cfg.ultimoBackup;$('#bkQuando').textContent=u?'último: '+dataBr(ymd(new Date(u))):'nunca feito';abrir('#veuMais')});
+$('#btnMais').addEventListener('click',()=>{$('#cfgAuto').checked=store.cfg.autoPago!==false;$('#cfgComp').checked=!!store.cfg.compensadas;$('#agrAtual').textContent=agrupar;const u=store.cfg.ultimoBackup;$('#bkQuando').textContent=u?'último: '+dataBr(ymd(new Date(u))):'nunca feito';abrir('#veuMais')});
 $('#opHoje').addEventListener('click',()=>{fechar('#veuMais');irMes(mesDe(hoje()))});
 $('#opInst').addEventListener('click',()=>{fechar('#veuMais');abrir('#veuInst')});
 
@@ -1067,6 +1086,8 @@ async function fazerBackup(forcar){
   if(ok){await setCfg('bkQtd',n);await setCfg('ultimoBackup',Date.now());toast('Backup pronto. Guarde no iCloud Drive ou no Arquivos.');checarAvisos()}
 }
 $('#opBk').addEventListener('click',()=>fazerBackup());
+$('#cfgAuto').addEventListener('change',async()=>{const v=$('#cfgAuto').checked;await setCfg('autoPago',v);if(v)pagarVencidos();toast(v?'Pagamento automático ligado.':'Pagamento automático desligado.')});
+$('#cfgComp').addEventListener('change',async()=>{await setCfg('compensadas',$('#cfgComp').checked);desenhar();toast($('#cfgComp').checked?'O saldo agora conta só o que foi pago ou recebido.':'O saldo agora conta tudo.')});
 let restDados=null;
 $('#opRest').addEventListener('click',()=>{fechar('#veuMais');$('#arqBk').value='';$('#arqBk').click()});
 $('#arqBk').addEventListener('change',async()=>{
@@ -1092,7 +1113,7 @@ $('#restOk').addEventListener('click',async()=>{
     await gravar(ops);
     store.meses=new Map(Object.entries(d.meses));store.recorr=new Map(Object.entries(d.recorr||{}));
     if(Array.isArray(d.cats)&&d.cats.length){store.cfg.cats=d.cats;cats=d.cats}
-    fechar('#veuRest');desenhar();checarAvisos();toast('Backup restaurado.');
+    fechar('#veuRest');desenhar();checarAvisos();pagarVencidos();toast('Backup restaurado.');
   }catch(e){falhou(e)}
 });
 
@@ -1286,11 +1307,11 @@ async function iniciar(){
     if(Array.isArray(store.cfg.cats)&&store.cfg.cats.length)cats=store.cfg.cats;
     pronto=true;
   }catch(e){console.warn(e);aviso('Este navegador não deixou o app guardar dados. Abra pelo Safari e coloque na tela de início.');pronto=true}
-  desenhar();checarAvisos();
+  desenhar();checarAvisos();pagarVencidos();
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='15';
+const VERSAO_APP='16';
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
@@ -1306,7 +1327,7 @@ async function checarVersao(){
     }
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checarVersao();pagarVencidos()}});
 setTimeout(checarVersao,1500);
 iniciar();
 }
