@@ -1239,7 +1239,7 @@ function diaDaLinha(ln,mc){
 /* hora no fim do título de uma notificação: "ontem, 18:30", "sex. 14:10", "há 2 h", "13:05". base = dia em que o print foi tirado */
 const DIAS_RX=['dom(?:ingo)?','seg(?:unda)?','ter(?:[cç]a)?','qua(?:rta)?','qui(?:nta)?','sex(?:ta)?','s[aá]b(?:ado)?'];
 function dataNotif(ln,base){
-  const t=ln.toLowerCase().replace(/[\s|.]+$/,''),H='\\s*,?\\s*(?:[àa]s\\s*)?\\d{1,2}[:h]\\d{2}$',atras=k=>{const d=new Date(base+'T12:00:00');d.setDate(d.getDate()-k);return ymd(d)};
+  const t=ln.toLowerCase().replace(/[^\wÀ-ú]+$/,''),H='\\s*,?\\s*(?:[àa]s\\s*)?\\d{1,2}[:h]\\d{2}$',atras=k=>{const d=new Date(base+'T12:00:00');d.setDate(d.getDate()-k);return ymd(d)};
   if(/(^|\s)anteontem\b/.test(t))return atras(2);
   if(new RegExp('(^|\\s)ontem('+H+'|$)').test(t))return atras(1);
   for(let i=0;i<7;i++)if(new RegExp('(^|\\s)'+DIAS_RX[i]+'(?:-feira)?\\.?'+H).test(t))return atras((new Date(base+'T12:00:00').getDay()-i+7)%7||7);
@@ -1249,7 +1249,7 @@ function dataNotif(ln,base){
 }
 const RX_VAL=/(-|−|–)?\s*(?:R\s?\$\s*)?(-|−)?\s*(\d{1,3}(?:[.\s]\d{3})*,\d{2})(?!\d)/g;
 const IGNORAR=/saldo|limite|dispon[ií]vel|total|fatura (atual|fechada|aberta)|vencimento|pagamento m[ií]nimo|melhor dia|juros|iof|encargos/i;
-const DICAS=[[/riachuelo|renner|c&a|cea |zara|shein|hering|marisa|centauro|decathlon|netshoes/i,['roupas']],[/mercado|supermerc|atacad|assa[ií]|carrefour|p[aã]o de a[cç]|extra ?plus|extra |hortifr|sacol|feira/i,['supermercado']],[/ifood|ifd\b|rappi|delivery|aiqfome|ze delivery/i,['delivery']],[/uber|99 ?(pop|app|taxi)|t[aá]xi|cabify/i,['uber','transporte']],[/posto|shell|ipiranga|petrobras|combust|br mania|ale /i,['gasolina','combust']],[/farm|drog|raia|pacheco|panvel|pague menos/i,['farmácia','medicamento']],[/restaurante|lanch|padaria|caf[eé]|bar |pizz|burger|mc ?donald|bk |outback|coco bambu|sushi/i,['restaurante']],[/netflix|spotify|prime video|amazon prime|disney|hbo|max\.com|apple\.com|icloud|youtube|globoplay|deezer|openai|chatgpt/i,['assinatura']],[/estacion|parking|zona azul/i,['estacionamento']],[/academia|smart ?fit|bluefit/i,['academia']],[/pet|cobasi|petz/i,['pet']]];
+const DICAS=[[/riachuelo|renner|c&a|cea |zara|shein|hering|marisa|centauro|decathlon|netshoes/i,['roupas']],[/mercado|supermerc|atacad|assa[ií]|carrefour|p[aã]o de a[cç]|extra ?plus|extra |hortifr|sacol|feira/i,['supermercado']],[/ifood|ifd\b|rappi|delivery|aiqfome|ze delivery/i,['delivery']],[/uber|99 ?(pop|app|taxi)|^99$|t[aá]xi|cabify/i,['uber','transporte']],[/posto|shell|ipiranga|petrobras|combust|br mania|ale /i,['gasolina','combust']],[/farm|drog|raia|pacheco|panvel|pague menos/i,['farmácia','medicamento']],[/restaurante|lanch|padaria|caf[eé]|bar |pizz|burger|mc ?donald|bk |outback|coco bambu|sushi/i,['restaurante']],[/netflix|spotify|prime video|amazon prime|disney|hbo|max\.com|apple\.com|icloud|youtube|globoplay|deezer|openai|chatgpt/i,['assinatura']],[/estacion|parking|zona azul/i,['estacionamento']],[/academia|smart ?fit|bluefit/i,['academia']],[/pet|cobasi|petz/i,['pet']]];
 function chutarCat(desc){
   const k=desc.toLowerCase();if(memo[k]?.cat&&cats.some(c=>c.id===memo[k].cat))return memo[k].cat;
   const pw=k.split(/\s+/)[0];if(pw.length>3){const m=Object.values(memo).find(m=>m.desc.toLowerCase().startsWith(pw)&&cats.some(c=>c.id===m.cat));if(m)return m.cat}
@@ -1259,21 +1259,24 @@ function chutarCat(desc){
 const RX_NOTIF=/valor de\s*(?:r\s?\$|rs)?\s*(\d{1,3}(?:[.\s]\d{3})*,\d{2})\s*,?\s*realizada em\s+(.+?)\s+[àa]s\s+\d{1,2}\s*[:h.]\s*\d{2}\s+do dia\s+(?:\D{1,8}\s)?(\d{1,2})\s*\/\s*(\d{1,2})/gi;
 const PEQ=new Set(['de','da','do','das','dos','e','em']);
 function nomeLoja(t){return t.replace(/\*/g,' ').replace(/\s+/g,' ').trim().toLowerCase().split(' ').map((w,i)=>i&&PEQ.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ').slice(0,60)}
-function extrairNotif(texto){
+function extrairNotif(texto,usadas){
   const plano=texto.replace(/\s+/g,' '),out=[];
   for(const m of plano.matchAll(RX_NOTIF)){
     const cent=parseInt(m[1].replace(/[.\s,]/g,''),10);if(!cent)continue;
     const d=+m[3],mm=+m[4];if(d<1||d>31||mm<1||mm>12)continue;
     const hj=new Date();let dt=new Date(hj.getFullYear(),mm-1,d);if(dt-hj>2*864e5)dt=new Date(hj.getFullYear()-1,mm-1,d);
     const desc=nomeLoja(m[2]);
-    out.push({ok:true,desc,valor:cent,data:ymd(dt),tipo:'d',cat:chutarCat(desc)});
+    usadas?.push([m.index,m.index+m[0].length]);
+    out.push({ok:true,notif:true,desc,valor:cent,data:ymd(dt),tipo:'d',cat:chutarCat(desc)});
   }
   return out;
 }
 function extrair(texto){
-  const nt=extrairNotif(texto);if(nt.length)return nt;
-  const linhas=texto.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const out=[];let ctxData=null,ctxNotif=null,mc=null,base=hoje(),ultimoTexto='',ultimoUsado=true;
+  /* notificações do banco com frase completa saem primeiro; as outras do mesmo print (Carteira etc.) são lidas linha a linha */
+  let linhas=texto.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const usadas=[],out=extrairNotif(linhas.join(' '),usadas);
+  if(usadas.length){let p=0;linhas=linhas.filter(l=>{const a=p,b=p+l.length;p=b+1;return!usadas.some(([i,f])=>a<f&&b>i)})}
+  let emNotif=usadas.length>0,ctxData=null,ctxNotif=null,mc=null,base=hoje(),ultimoTexto='',ultimoUsado=true;
   for(const[i,ln]of linhas.entries()){
     const cab=mesCabecalho(ln);if(cab){mc=cab;ctxData=null;continue}
     const dia=mc&&diaDaLinha(ln,mc),dt=dia?null:acharData(ln);
@@ -1287,24 +1290,29 @@ function extrair(texto){
       }
       const px=mc&&out.length&&ln.match(/\bem\s+(\d{1,2})\s?x(?![a-z\d])/i);if(px&&+px[1]>1&&+px[1]<=24)out.at(-1).n=+px[1];
       /* data da tela bloqueada ("Sáb. 19 de dez."): é o dia em que o print foi tirado */
-      if(!mc&&dt&&!/hoje|ontem/i.test(ln)&&new RegExp('^\\W*(?:'+DIAS_RX.join('|')+')(?:-feira)?[.,\\s]','i').test(ln))base=dt.data;
+      if(!mc&&dt&&!/hoje|ontem/i.test(ln)&&new RegExp('^\\W*(?:'+DIAS_RX.join('|')+')(?:-feira)?[.,\\s]','i').test(ln)){base=dt.data;emNotif=true}
       const dn=mc?null:dataNotif(ln,base);
       /* só a hora ("Mercado 18:30") não muda o dia quando a lista já está embaixo de um título como "Ontem" */
       if(dn&&/\d[:h]\d{2}|(^|\s)h[aá]\s*\d|agora/i.test(ln)&&!(ctxData&&dn===base&&!/hoje|agora|(^|\s)h[aá]\s*\d/i.test(ln)))ctxNotif=dn;
+      if(!mc&&/central de notifica/i.test(ln))emNotif=true;
       const letras=(resto.match(/[a-zà-ú]/gi)||[]).length;
       if(dt&&letras<14){if(!ctxNotif||ctxNotif!==dn){ctxData=dt.data;ctxNotif=null}continue}
       if(letras>=3){ultimoTexto=resto.replace(/\s+/g,' ').trim();ultimoUsado=false}
       continue;
     }
     const v=vals.at(-1),cent=parseInt(v[3].replace(/[.\s,]/g,''),10);if(!cent)continue;
-    /* na fatura, traço solto entre o nome e o valor é sujeira da leitura; só vale como menos se estiver colado no valor */
-    const neg=mc?/(^|\s)[-−–](R\s?\$\s?)?\d/.test(' '+v[0].trim()):!!(v[1]||v[2]);
+    /* na fatura, traço solto entre o nome e o valor é sujeira da leitura; só vale como menos se estiver colado no valor.
+       Na tela de notificações, o traço é a borda do ícone do banco lida como texto */
+    const neg=mc?/(^|\s)[-−–](R\s?\$\s?)?\d/.test(' '+v[0].trim()):!emNotif&&!!(v[1]||v[2]);
     let desc=resto.replace(RX_VAL,' ').replace(/R\s?\$/g,' ').replace(/[|•·]+/g,' ').replace(/\s+/g,' ').trim();
     if(mc&&!dia&&!dt)desc=desc.replace(/^(?:\d+|[^A-ZÀ-Ú\s]{1,2})\s+(?=\S)/,'');
+    if(emNotif)desc=desc.replace(/^(?:[^\wÀ-ú]+|E\s+|[a-z]\s+)+|[^\wÀ-ú.]+$/g,'');
     if((desc.match(/[a-zà-ú]/gi)||[]).length<3){desc=ultimoUsado||(mc&&RX_DETALHE.test(ultimoTexto))?(mc?desc.replace(/^\W+$/,''):''):ultimoTexto;ultimoUsado=true}
-    const semNome=!!mc&&(desc.match(/[a-zà-ú]/gi)||[]).length<3;if(!desc)desc='Compra';
+    /* "Mahai - Praia do Canto. Vitória, ES": fica só o nome da loja; e tira os restos do ícone e do fundo nas pontas */
+    if(emNotif)desc=desc.replace(/^(?:[^\wÀ-ú]+|E\s+|[a-z]\s+)+/,'').replace(/(?:\s+[a-z]|[^\wÀ-ú.)]+)$/,'').replace(/\s+-\s+.*,\s*[A-Z]{2}$/,'');
+    const semNome=!!mc&&!/^\d{2,}$/.test(desc)&&(desc.match(/[a-zà-ú]/gi)||[]).length<3;if(!desc)desc='Compra';
     const tipo=neg||/estorno|reembolso|devolu|cr[eé]dito de/i.test(desc)?'e':'d';
-    const x={txtLinha:ln,semNome,ok:!IGNORAR.test(desc+' '+ln),desc:desc.slice(0,80),valor:cent,data:(dia||dt||{}).data||ctxNotif||ctxData||hoje(),tipo,cat:chutarCat(desc)};
+    const x={txtLinha:ln,semNome,notif:emNotif,ok:!IGNORAR.test(desc+' '+ln),desc:desc.slice(0,80),valor:cent,data:(dia||dt||{}).data||ctxNotif||ctxData||hoje(),tipo,cat:chutarCat(desc)};
     if(mc&&!dt){x.fat=true;x.diaLido=!!dia;if(!dia)x.data=mc+'-01'}
     out.push(x);
   }
@@ -1346,11 +1354,12 @@ function repetidos(prints){
   for(const its of prints){
     const aqui=new Map();
     for(const x of its){
-      if(!x.fat||x.semValor||x.semDia)continue;
+      if(!(x.fat||x.notif)||x.semValor||x.semDia||x.riscado)continue;
       const k=x.data+'|'+x.valor+'|'+x.tipo,l=aqui.get(k)||[];l.push(x);aqui.set(k,l);
-      if(l.length<=(vistos.get(k)||0)){x.ok=false;x.rep=true}
+      const antes=(vistos.get(k)||[])[l.length-1];
+      if(antes){x.ok=false;x.rep=true;if(!antes.n&&x.n)antes.n=x.n}
     }
-    for(const[k,l]of aqui)vistos.set(k,Math.max(vistos.get(k)||0,l.length));
+    for(const[k,l]of aqui)if(l.length>(vistos.get(k)||[]).length)vistos.set(k,[...(vistos.get(k)||[]),...l.slice((vistos.get(k)||[]).length)]);
   }
 }
 /* assinatura ou conta fixa: na fatura o nome e o dia costumam ser outros (Apple.com/bill x Armazenamento iCloud), então procura
@@ -1374,7 +1383,7 @@ function contaFixa(x,usados){
   return c.sort((a,b)=>b.nome-a.nome||a.dist-b.dist)[0]||null;
 }
 function marcarDup(x,usados){
-  x.dup='';if(x.semValor||x.rep)return;
+  x.dup='';if(x.semValor||x.rep||x.riscado)return;
   let l=jaExiste(x,usados);
   if(!l&&x.tipo==='d'&&x.valor){
     const c=contaFixa(x,usados);if(!c)return;
@@ -1392,13 +1401,25 @@ async function relerFalhas(w,img,data,itens){
     if(chars)await w.setParameters({tessedit_char_whitelist:chars});
     try{return(await w.recognize(c)).data.text.replace(/\s+/g,' ').trim()}finally{if(chars)await w.setParameters({tessedit_char_whitelist:''})}
   };
+  const g0=img.getContext('2d');
+  /* nome riscado na fatura: uma linha escura atravessa o nome inteiro, na altura do meio das letras */
+  const riscado=b=>{
+    const W=b.x1-b.x0,H=b.y1-b.y0;if(W<10||H<10)return false;
+    const p=g0.getImageData(b.x0,b.y0,W,H).data;
+    for(let yy=Math.floor(H*.3);yy<H*.75;yy++){let n=0;for(let xx=0;xx<W;xx++)if(p[(yy*W+xx)*4]<128)n++;if(n>=W*.94)return true}
+    return false;
+  };
   for(const x of itens){
+    if(x.fat&&x.txtLinha){
+      const l=(data.lines||[]).find(l=>l.text.replace(/\s+/g,' ').trim()===x.txtLinha),ns=(l?.words||[]).slice(1,-1).filter(q=>/[a-zà-ú\d]/i.test(q.text));
+      x.riscado=ns.length>0&&ns.every(q=>riscado(q.bbox));if(x.riscado)x.ok=false;
+    }
     if(!x.semValor&&!x.semNome)continue;
     const ln=(data.lines||[]).find(l=>l.text.replace(/\s+/g,' ').trim()===x.txtLinha),pv=ln?.words?.at(-1)?.bbox;if(!pv)continue;
     const m=Math.round((ln.bbox.y1-ln.bbox.y0)*.4),y0=ln.bbox.y0-m,y1=ln.bbox.y1+m;
     if(x.semValor){
       const t=await ler(pv.x0-m,y0,pv.x1+m,y1,'0123456789.,');
-      if(/^\d{1,3}(\.\d{3})*,\d{2}$/.test(t)){x.valor=parseInt(t.replace(/\D/g,''),10);if(x.valor){x.semValor=false;x.ok=true;x.relido=true}}
+      if(/^\d{1,3}(\.\d{3})*,\d{2}$/.test(t)){x.valor=parseInt(t.replace(/\D/g,''),10);if(x.valor){x.semValor=false;x.ok=!x.riscado;x.relido=true}}
     }else{
       const wd=ln.words.find(q=>/\d/.test(q.text)),vw=ln.words.find(q=>/,\d{2}\b/.test(q.text));if(!vw||!wd||wd===vw)continue;
       const t=(await ler(wd.bbox.x1+m,y0,vw.bbox.x0-m,y1)).replace(/^[^\wÀ-ú]+|[^\wÀ-ú.]+$/g,'');
@@ -1440,7 +1461,7 @@ function desenharImp(){
     <div class="g2" style="grid-column:2"><input class="in" type="date" data-k="data" value="${esc(x.data)}" aria-label="Data"><select class="in" data-k="tipo" aria-label="Tipo"><option value="d"${x.tipo==='d'?' selected':''}>Despesa</option><option value="e"${x.tipo==='e'?' selected':''}>Reembolso</option><option value="r"${x.tipo==='r'?' selected':''}>Receita</option></select></div>
     <button type="button" class="in catb" data-cat="${i}"><span class="q" style="background:${esc(catDe(x.cat).cor)}"></span><span>${esc(nomeCat(x.cat))}</span><span class="ch">›</span></button>
     <div class="g3"><select class="in" data-k="prox" aria-label="Em qual mês">${opcoesMes(x)}</select><select class="in" data-k="n" aria-label="Parcelas">${Array.from({length:24},(_,k)=>`<option value="${k+1}"${x.n===k+1?' selected':''}>${k?(k+1)+'x de '+brl(Math.round(x.valor/(k+1))):'à vista'}</option>`).join('')}</select></div>
-    ${x.semValor?'<span class="tag dup">Não consegui ler o valor. Preencha para incluir.</span>':''}${x.semNome?'<span class="tag dup">Não consegui ler o nome da loja. Confira no print.</span>':''}${x.fat&&x.tipo==='e'?'<span class="tag dup">Li como reembolso. Se for cobrança, troque para Despesa.</span>':''}${x.relido?'<span class="tag dup">O valor estava difícil de ler. Confira.</span>':''}${x.rep?'<span class="tag dup">Já apareceu em outro print.</span>':''}${x.semDia?'<span class="tag dup">Não consegui ler o dia. Confira a data.</span>':''}
+    ${x.semValor?'<span class="tag dup">Não consegui ler o valor. Preencha para incluir.</span>':''}${x.riscado?'<span class="tag dup">Riscado na fatura: parece compra cancelada.</span>':''}${x.semNome?'<span class="tag dup">Não consegui ler o nome da loja. Confira no print.</span>':''}${x.fat&&x.tipo==='e'?'<span class="tag dup">Li como reembolso. Se for cobrança, troque para Despesa.</span>':''}${x.relido?'<span class="tag dup">O valor estava difícil de ler. Confira.</span>':''}${x.rep?'<span class="tag dup">Já apareceu em outro print.</span>':''}${x.semDia?'<span class="tag dup">Não consegui ler o dia. Confira a data.</span>':''}
     ${x.dup?`<span class="tag dup">${esc(x.dup)}</span>`:''}
   </div>`).join('');
   atualizarImpBtn();$('#impRod').hidden=false;
