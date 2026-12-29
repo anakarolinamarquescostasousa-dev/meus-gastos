@@ -169,7 +169,8 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 .prog i{display:block;height:100%;width:0;background:#2e9d3a;transition:width .2s}
 .rodape{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--card);padding:6px 0 4px}
 .toast{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}
-.toast button{background:none;border:0;color:#ffd166;font-weight:600;min-height:32px}
+.toast{width:max-content}
+.toast button{flex:none;background:none;border:0;color:#ffd166;font-weight:600;min-height:32px}
 .mesnav h1{cursor:pointer}
 .selmes{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:30;width:170px;background:var(--band);border-radius:0 0 22px 22px;box-shadow:0 8px 18px rgba(0,0,0,.18);padding:4px 0 10px;text-align:center}
 .selmes .rolo{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
@@ -237,6 +238,25 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
 #veuConf{z-index:26}
 .op.cfg{display:flex;align-items:center;gap:12px}.op.cfg>span{flex:1;text-align:start}.op.cfg small{display:block;font-size:12.5px;color:var(--mute);font-weight:300}
 #telaCalc .voltar{background:#5fc7c7}
+.chkb{background:#35a853!important;box-shadow:0 3px 10px #35a85355}
+#telaCk .seg{margin:8px 12px 4px}
+#telaCk .mesnav{padding:0 12px}
+#telaCk .mesnav h3{margin:0;font-weight:400;font-size:17px}
+#telaCk .cartao{min-height:0}
+.ckprog{padding:4px 18px 8px;font-size:14px;color:var(--mute);text-align:center}
+.ckl{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.ckl:last-child{border-bottom:0}
+.ckl .mk{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0 6px 14px;border:0;background:none;text-align:start;font-weight:300}
+.ckl .bola{width:26px;height:26px;border-radius:13px;border:2px solid var(--seta);flex:none;display:grid;place-items:center;color:#fff}
+.ckl .bola svg{width:15px;height:15px}
+.ckl .on .bola{background:#2e9d3a;border-color:#2e9d3a}
+.ckl .dd{flex:none;width:44px;font-size:13px;color:var(--mute)}
+.ckl .nn{flex:1;font-size:16px;overflow-wrap:anywhere}
+.ckl .vv{font-size:14px;color:var(--mute);white-space:nowrap}
+.ckl .on .nn{color:var(--mute);text-decoration:line-through}
+.ckl .ed{width:46px;flex:none;border:0;background:none;color:var(--mute);display:grid;place-items:center}
+.ckl .ed svg{width:17px;height:17px}
+.ckac{display:grid;gap:8px;padding:8px 12px}
 #telaCalc{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 #telaCalc .wrap{flex:1;min-height:0;width:100%;display:flex;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #telaCalc .cartao{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
@@ -261,6 +281,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     <button class="redondo" id="btnMais" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     <button class="redondo grande lanc" id="btnLancar" aria-label="Lançar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="redondo grande rlt" id="btnRel" aria-label="Relatórios"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="3.6" height="8" rx="1"/><rect x="10.2" y="7" width="3.6" height="13" rx="1"/><rect x="16.4" y="3.5" width="3.6" height="16.5" rx="1"/></svg></button>
+    <button class="redondo grande chkb" id="btnCk" aria-label="Checklist de contas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l1.8 1.8L8.5 5M3.5 16.5l1.8 1.8 3.2-3.3M12.5 7h8M12.5 17h8"/></svg></button>
     <button class="redondo" id="btnPrint" aria-label="Ler print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></button>
     <button class="redondo" id="btnBusca" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   </div>
@@ -308,6 +329,22 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
         <p class="nota" style="margin-top:14px">Toque no ✓ lá em cima para ver o relatório.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="tela" id="telaCk" hidden>
+  <div class="cab"><button class="voltar" data-sai="telaCk" aria-label="Voltar"><svg viewBox="0 0 32 26" fill="currentColor" opacity=".55"><path d="M0 13L13 0v8h19v10H13v8z"/></svg></button><h2>checklist de contas</h2></div>
+  <div class="wrap">
+    <div class="seg" id="ckModo"><button type="button" data-v="mes" aria-pressed="true">Mês a mês</button><button type="button" data-v="ano" aria-pressed="false">Anual</button></div>
+    <div class="mesnav">
+      <button class="seta" id="ckAnt" aria-label="Anterior"><svg viewBox="0 0 24 40"><path d="M20 3L4 20l16 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></button>
+      <h3 id="ckTit"></h3>
+      <button class="seta" id="ckProx" aria-label="Próximo"><svg viewBox="0 0 24 40"><path d="M4 3l16 17L4 37" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="ckprog" id="ckProg"></div>
+    <div class="cartao" id="ckLista"></div>
+    <div class="ckac"><button class="btn peq" id="ckNovo">+ Adicionar conta</button><button class="btn peq sec" id="ckColar">Colar lista do Notas</button></div>
+    <p class="nota" style="text-align:center;padding:0 18px">Este checklist é só para conferência. Nada daqui entra no saldo nem nos relatórios.</p>
   </div>
 </section>
 
@@ -410,6 +447,7 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
   <div class="sheet lista-op">
     <div class="topo"><h2>Mais opções</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
     <button class="op" id="opHoje">Voltar para o mês atual <span>›</span></button>
+    <button class="op" id="opCk">Checklist de contas <span>›</span></button>
     <button class="op" id="opAgr">Agrupar por <span id="agrAtual" class="nota"></span></button>
     <label class="op cfg"><span>Pagamento automático<small>marca como pago/recebido quando chega a data</small></span><input type="checkbox" class="chave" id="cfgAuto"></label>
     <label class="op cfg"><span>Considerar compensadas<small>o saldo conta só o que já foi pago ou recebido</small></span><input type="checkbox" class="chave" id="cfgComp"></label>
@@ -460,6 +498,29 @@ ol.passos{padding-inline-start:20px}ol.passos li{margin:6px 0}
     </ol>
     <p class="nota">Use sempre pelo ícone. O iPhone guarda os dados do ícone separados dos dados do Safari, e só os do ícone ficam guardados de forma permanente.</p>
     <p class="nota">Seus lançamentos ficam só neste celular. Faça um backup de vez em quando em Mais › Fazer backup e salve no iCloud Drive.</p>
+  </div>
+</div>
+
+<div class="veu" id="veuCk" hidden>
+  <form class="sheet" id="ckForm" autocomplete="off">
+    <div class="topo"><h2 id="ckfTit"></h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
+    <label class="f"><span>Conta</span><input class="inp" id="ckDesc" autocapitalize="sentences"></label>
+    <label class="f" id="ckDiaL"><span>Dia do vencimento (opcional)</span><input class="inp" id="ckDia" inputmode="numeric" maxlength="2"></label>
+    <label class="f"><span>Valor (opcional, não entra no saldo)</span><input class="inp" id="ckValor" inputmode="decimal" placeholder="0,00"></label>
+    <div id="ckEscL"><span class="rot">Vale para</span><div class="seg" id="ckEsc"><button type="button" data-v="um"></button><button type="button" data-v="prox"></button></div></div>
+    <button class="btn" type="submit">Salvar</button>
+    <button class="btn perigo" type="button" id="ckDel">Tirar do checklist</button>
+  </form>
+</div>
+
+<div class="veu" id="veuCola" hidden>
+  <div class="sheet">
+    <div class="topo"><h2>Colar lista do Notas</h2><button type="button" class="x" data-fecha aria-label="Fechar">×</button></div>
+    <p class="nota">No Notas, selecione a lista toda e copie. Depois toque no campo abaixo e escolha Colar.</p>
+    <textarea class="inp" id="colaTxt" style="height:170px" aria-label="Lista copiada do Notas"></textarea>
+    <label class="f"><span>Começar em</span><select class="inp" id="colaIni"></select></label>
+    <p class="nota" id="colaRes" role="status"></p>
+    <button class="btn" type="button" id="colaOk" disabled>Adicionar ao checklist</button>
   </div>
 </div>
 
@@ -1134,7 +1195,7 @@ async function fazerBackup(forcar){
   fechar('#veuMais');
   const n=contarItens(),qtd=store.cfg.bkQtd||0;
   if(forcar!==true&&(!n||(qtd&&n<qtd*0.7))){toast(n?'O app tem bem menos lançamentos que o último backup. Confira antes.':'O app está vazio. Não vou salvar um backup em branco.');checarAvisos();return}
-  const dados={app:'meus-gastos',versao:1,criado:new Date().toISOString(),meses:Object.fromEntries(store.meses),recorr:Object.fromEntries(store.recorr),cats};
+  const dados={app:'meus-gastos',versao:1,criado:new Date().toISOString(),meses:Object.fromEntries(store.meses),recorr:Object.fromEntries(store.recorr),cats,checklist:store.cfg.checklist};
   const ok=await entregarArquivo('backup-meus-gastos-'+hoje()+'.json',JSON.stringify(dados),'application/json');
   if(ok){await setCfg('bkQtd',n);await setCfg('ultimoBackup',Date.now());try{localStorage.setItem('mg_pend','0')}catch(e){}toast('Backup pronto. Guarde no iCloud Drive ou no Arquivos.');checarAvisos()}
 }
@@ -1163,10 +1224,13 @@ $('#restOk').addEventListener('click',async()=>{
     for(const[k,v]of Object.entries(d.meses))ops.push(['meses',k,v]);
     for(const[k,v]of Object.entries(d.recorr||{}))ops.push(['recorr',k,v]);
     if(Array.isArray(d.cats)&&d.cats.length)ops.push(['config','cats',d.cats]);
+    /* backup antigo não tem checklist: nesse caso o checklist atual fica como está */
+    if(d.checklist&&Array.isArray(d.checklist.itens))ops.push(['config','checklist',d.checklist]);
     await gravar(ops);
     store.meses=new Map(Object.entries(d.meses));store.recorr=new Map(Object.entries(d.recorr||{}));
     if(Array.isArray(d.cats)&&d.cats.length){store.cfg.cats=d.cats;cats=d.cats}
-    fechar('#veuRest');desenhar();checarAvisos();pagarVencidos();toast('Backup restaurado.');
+    if(d.checklist&&Array.isArray(d.checklist.itens))store.cfg.checklist=d.checklist;
+    fechar('#veuRest');desenharCk();desenhar();checarAvisos();pagarVencidos();toast('Backup restaurado.');
   }catch(e){falhou(e)}
 });
 
@@ -1498,6 +1562,126 @@ $('#impSalvar').addEventListener('click',async()=>{
   try{await salvarMeses(mapa);fechar('#veuImp');const m0=mesDe(datas[0]);if(m0!==mes)irMes(m0);else desenhar();toast(sel.length+' lançamentos salvos.')}catch(e){falhou(e)}
 });
 
+/* ---------- checklist de contas (só conferência: não entra no saldo nem nos relatórios) ----------
+   itens: {id,desc,dia,valor,anual,ini,fim}; período = 'AAAA-MM' (mensal) ou 'AAAA' (anual)
+   marcas[período][id] = hora em que marcou; ajustes[período][id] = mudança só daquele período */
+let ckModo='mes',ckMes=mesDe(hoje()),ckAno=hoje().slice(0,4),ckEd=null,ckEscV='um',ckFila=Promise.resolve();
+const ckDados=()=>store.cfg.checklist||{itens:[],marcas:{},ajustes:{}};
+const ckPer=()=>ckModo==='ano'?ckAno:ckMes;
+const ckSoma=(p,k)=>p.length===4?String(+p+k):somaMes(p,k);
+const ckNomeP=p=>p.length===4?p:nomeMes(p);
+function ckItens(p){
+  const d=ckDados(),aj=d.ajustes[p]||{};
+  return d.itens.filter(i=>!!i.anual===(p.length===4)&&i.ini<=p&&(!i.fim||i.fim>=p)).map(i=>({...i,...(aj[i.id]||{}),id:i.id})).filter(i=>!i.fora).sort((a,b)=>(a.dia||99)-(b.dia||99));
+}
+function ckGravar(novo){/* em fila, para toques rápidos não se atropelarem */
+  store.cfg.checklist=novo;desenharCk();
+  ckFila=ckFila.then(()=>gravar([['config','checklist',novo]])).then(()=>{marcarMudanca()}).catch(falhou);return ckFila;
+}
+function ckMudar(fn,msg){const antes=ckDados(),novo=JSON.parse(JSON.stringify(antes));fn(novo);ckGravar(novo);if(msg)toast(msg,()=>ckGravar(antes));else if(undoFn){$('#toast').hidden=true;undoFn=null}}
+function desenharCk(){
+  const p=ckPer(),its=ckItens(p),mk=ckDados().marcas[p]||{},n=its.filter(i=>mk[i.id]).length;
+  setSeg('#ckModo',ckModo);$('#ckTit').textContent=ckNomeP(p);
+  $('#ckProg').textContent=!its.length?'':n===its.length?'Tudo pago ✓':`${n} de ${its.length} pagas`;
+  $('#ckLista').innerHTML=its.map(i=>`<div class="ckl"><button class="mk${mk[i.id]?' on':''}" data-mk="${esc(i.id)}" aria-pressed="${!!mk[i.id]}"><span class="bola">${mk[i.id]?OK:''}</span>${i.anual?'':`<span class="dd">${i.dia?'dia '+pad(i.dia):''}</span>`}<span class="nn">${esc(i.desc)}</span>${i.valor?`<span class="vv">${esc(brl(i.valor))}</span>`:''}</button><button class="ed" data-ed="${esc(i.id)}" aria-label="Editar ${esc(i.desc)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button></div>`).join('')
+    ||`<div class="vazio"><b>Nenhuma conta aqui</b>Adicione uma conta ou cole a sua lista do Notas.</div>`;
+}
+function abrirCk(){ckModo='mes';ckMes=mesDe(hoje());ckAno=hoje().slice(0,4);
+  /* lista que só começa no mês (ou ano) seguinte: já abre nele */
+  if(!ckItens(ckMes).length&&ckItens(somaMes(ckMes,1)).length)ckMes=somaMes(ckMes,1);
+  if(!ckItens(ckAno).length&&ckItens(ckSoma(ckAno,1)).length)ckAno=ckSoma(ckAno,1);
+  desenharCk();$('#telaCk').hidden=false}
+$('#btnCk').addEventListener('click',abrirCk);
+$('#opCk').addEventListener('click',()=>{fechar('#veuMais');abrirCk()});
+$('#ckModo').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){ckModo=b.dataset.v;desenharCk()}});
+const ckIr=k=>{if(ckModo==='ano')ckAno=ckSoma(ckAno,k);else ckMes=ckSoma(ckMes,k);desenharCk()};
+$('#ckAnt').addEventListener('click',()=>ckIr(-1));$('#ckProx').addEventListener('click',()=>ckIr(1));
+$('#ckLista').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mk]'),d=e.target.closest('[data-ed]'),p=ckPer();
+  if(m)ckMudar(n=>{const k=n.marcas[p]=n.marcas[p]||{},id=m.dataset.mk;if(k[id])delete k[id];else k[id]=Date.now()});
+  if(d)abrirCkForm(ckItens(p).find(i=>i.id===d.dataset.ed));
+});
+function abrirCkForm(i){
+  const ano=ckModo==='ano',p=ckPer();ckEd=i||null;ckEscV=i?'um':'prox';
+  $('#ckfTit').textContent=i?'Editar conta':'Nova conta';$('#ckDesc').value=i?i.desc:'';$('#ckDia').value=i&&i.dia||'';$('#ckValor').value=i&&i.valor?num(i.valor):'';
+  $('#ckDiaL').hidden=ano;$('#ckDel').hidden=!i;$('#ckEscL').hidden=!!i&&i.ini===p&&i.fim===p;
+  $('#ckEsc [data-v=um]').textContent=ano?'Só este ano':'Só este mês';$('#ckEsc [data-v=prox]').textContent=ano?'Este ano em diante':'Este mês em diante';
+  setSeg('#ckEsc',ckEscV);abrir('#veuCk');
+}
+$('#ckNovo').addEventListener('click',()=>abrirCkForm(null));
+$('#ckEsc').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){ckEscV=b.dataset.v;setSeg('#ckEsc',ckEscV)}});
+function ckLerValor(t){t=String(t).replace(/[^\d.,]/g,'');if(!t)return 0;
+  t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):/^\d+\.\d{1,2}$/.test(t)?t:t.replace(/\./g,'');return Math.round(parseFloat(t)*100)||0}
+$('#ckForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p=ckPer(),ed=ckEd,esc1=ckEscV==='um',dia=+$('#ckDia').value||0;
+  const v={desc:$('#ckDesc').value.trim(),dia:dia>=1&&dia<=31?dia:0,valor:ckLerValor($('#ckValor').value)};
+  if(!v.desc){toast('Escreva o nome da conta.');return}
+  if(dia>31){toast('O dia vai de 1 a 31.');return}
+  ckMudar(n=>{
+    if(!ed){n.itens.push({id:novoId(),...v,anual:p.length===4,ini:p,...(esc1?{fim:p}:{})});return}
+    const i=n.itens.find(x=>x.id===ed.id);
+    if(i.ini===p&&i.fim===p){Object.assign(i,v);return}
+    if(esc1){(n.ajustes[p]=n.ajustes[p]||{})[i.id]=v;return}
+    /* daqui em diante: os períodos anteriores ficam como estavam */
+    let id=i.id;
+    if(i.ini<p){id=novoId();n.itens.push({...i,...v,id,ini:p});i.fim=ckSoma(p,-1)}else Object.assign(i,v);
+    for(const q of Object.keys(n.marcas))if(q.length===p.length&&q>=p&&n.marcas[q][i.id]&&id!==i.id){n.marcas[q][id]=n.marcas[q][i.id];delete n.marcas[q][i.id]}
+    for(const q of Object.keys(n.ajustes))if(q.length===p.length&&q>=p&&n.ajustes[q][i.id]){const a=n.ajustes[q][i.id];delete n.ajustes[q][i.id];if(a.fora)n.ajustes[q][id]=a}
+  });
+  fechar('#veuCk');
+});
+$('#ckDel').addEventListener('click',()=>{
+  const p=ckPer(),ed=ckEd,so=ckEscV==='um';if(!ed)return;
+  ckMudar(n=>{const i=n.itens.find(x=>x.id===ed.id);
+    if(i.ini===p&&(!so||i.fim===p))n.itens=n.itens.filter(x=>x!==i);
+    else if(so)(n.ajustes[p]=n.ajustes[p]||{})[i.id]={fora:true};
+    else i.fim=ckSoma(p,-1);
+  },so?'Conta tirada só de '+ckNomeP(p)+'.':'Conta tirada de '+ckNomeP(p)+' em diante.');
+  fechar('#veuCk');
+});
+/* colar do Notas: "ANUAL", nomes de mês e linhas "Dia 05 - Claro - $120,00" */
+const semAc=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function lerLista(txt){
+  const sec=new Map();let at=null;
+  for(let ln of String(txt).split(/\r?\n/)){
+    ln=ln.replace(/^[\s\-–•◦○●☐☑✓✔*]*(\[[ xX]?\])?\s*/,'').replace(/[\s\-–_]+$/,'').trim();if(!ln)continue;
+    const c=semAc(ln).replace(/:$/,'');
+    if(c==='anual'||NOMES.some(n=>semAc(n)===c)){at=c;if(!sec.has(at))sec.set(at,[]);continue}
+    if(/^checklist/.test(c)||/^ano\s*:?\s*\d{4}$/.test(c))continue;
+    let dia=0,valor=0;
+    const d=ln.match(/^dia\s*(\d{1,2})\s*[-–:]?\s*/i);if(d){dia=+d[1]<=31?+d[1]:0;ln=ln.slice(d[0].length)}
+    const v=ln.match(/\s*[-–]?\s*(?:R?\$\s*(\d[\d.]*(?:,\d{1,2})?)|(\d[\d.]*,\d{2}))$/);if(v){valor=ckLerValor(v[1]||v[2]);ln=ln.slice(0,v.index)}
+    ln=ln.replace(/[\s\-–]+$/,'').trim();if(!ln)continue;
+    if(!at){if(!d)continue;at='lista';sec.set(at,[])}
+    sec.get(at).push({desc:ln,dia,valor});
+  }
+  const anual=sec.get('anual')||[],meses=[...sec].filter(([k,l])=>k!=='anual'&&l.length),base=meses[0]?meses[0][1]:[];
+  const ch=x=>x.dia+'|'+semAc(x.desc),tem=new Set(base.map(ch)),dif=new Map();
+  for(const[m,l]of meses.slice(1))for(const x of l)if(!tem.has(ch(x))&&!dif.has(ch(x)))dif.set(ch(x),`${x.desc} (${m})`);
+  return{anual,base,mesBase:meses[0]?.[0],dif:[...dif.values()]};
+}
+function verCola(){
+  const t=$('#colaTxt').value,l=lerLista(t),n=l.anual.length+l.base.length;$('#colaOk').disabled=!n;
+  $('#colaRes').textContent=!t.trim()?'':!n?'Não encontrei contas nesse texto. Cada linha deve ser como "Dia 05 - Claro - $120,00".':
+    `Encontrei ${l.base.length} contas de todo mês e ${l.anual.length} anuais.`+(l.base.length&&l.mesBase!=='lista'?` A lista de ${l.mesBase} vai valer para todos os meses.`:'')+(l.dif.length?` Só em outros meses, e por isso ficam de fora: ${l.dif.join(', ')}.`:'');
+}
+$('#ckColar').addEventListener('click',()=>{
+  const h=hoje(),m=mesDe(h);$('#colaTxt').value='';
+  $('#colaIni').innerHTML=[m,somaMes(m,1)].map((x,i)=>`<option value="${x}"${(i===1)===(+h.slice(8)>20)?' selected':''}>${nomeMes(x)}</option>`).join('');
+  verCola();abrir('#veuCola');
+});
+$('#colaTxt').addEventListener('input',verCola);
+$('#colaOk').addEventListener('click',()=>{
+  const l=lerLista($('#colaTxt').value),m=$('#colaIni').value,a=m.slice(0,4);let q=0;
+  ckMudar(n=>{const por=(x,anual)=>{const ini=anual?a:m;
+      if(n.itens.some(i=>!!i.anual===anual&&(!i.fim||i.fim>=ini)&&(i.dia||0)===x.dia&&semAc(i.desc)===semAc(x.desc)))return;
+      n.itens.push({id:novoId(),...x,anual,ini});q++};
+    l.base.forEach(x=>por(x,false));l.anual.forEach(x=>por(x,true))});
+  ckMes=m;ckAno=a;ckModo=l.base.length?'mes':'ano';desenharCk();fechar('#veuCola');
+  toast(q?`${q} contas no checklist.`:'Essas contas já estavam no checklist.');
+});
+
 /* ---------- início ---------- */
 async function iniciar(){
   desenhar();
@@ -1512,7 +1696,7 @@ async function iniciar(){
   try{navigator.storage?.persist?.()}catch(e){}
 }
 /* atualização automática: os dados ficam no IndexedDB, então recarregar não apaga nada */
-const VERSAO_APP='21';$('#verApp').textContent=VERSAO_APP;
+const VERSAO_APP='22';$('#verApp').textContent=VERSAO_APP;
 let swReg=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
 async function checarVersao(){
